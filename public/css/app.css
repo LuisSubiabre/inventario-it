@@ -41,3 +41,11 @@
     justify-content: flex-end;
   }
 }
+
+.etiqueta-row-pendiente {
+  background-color: rgba(255, 193, 7, 0.08);
+}
+
+.etiqueta-row-ok {
+  background-color: rgba(25, 135, 84, 0.05);
+}

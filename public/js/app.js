@@ -154,6 +154,17 @@
         if (wrap) {
           wrap.setAttribute('title', target.checked ? 'Etiqueta impresa' : 'Etiqueta pendiente');
         }
+        const row = target.closest('tr');
+        if (row) {
+          row.classList.toggle('etiqueta-row-ok', target.checked);
+          row.classList.toggle('etiqueta-row-pendiente', !target.checked);
+          const badge = row.querySelector('.etiqueta-estado-badge');
+          if (badge) {
+            badge.textContent = target.checked ? 'Impresa' : 'Pendiente';
+            badge.classList.toggle('text-bg-success', target.checked);
+            badge.classList.toggle('text-bg-warning', !target.checked);
+          }
+        }
       } catch (error) {
         target.checked = previous;
         window.alert(error instanceof Error ? error.message : 'No se pudo actualizar la etiqueta.');

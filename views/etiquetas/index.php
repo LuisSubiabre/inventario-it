@@ -2,10 +2,11 @@
 /** @var array $equipos */
 /** @var array $categorias */
 /** @var array $filters */
+$canToggleEtiqueta = can_any(['etiquetas.imprimir', 'equipos.editar']);
 ?>
 <div class="page-header">
     <div>
-        <h1 class="h3 mb-1">Etiquetas de inventario1</h1>
+        <h1 class="h3 mb-1">Etiquetas de inventario</h1>
         <p class="text-muted mb-0">Selecciona equipos IT para imprimir etiquetas con código QR.</p>
     </div>
     <a class="btn btn-outline-secondary" href="/equipos">Volver a equipos</a>
@@ -23,7 +24,7 @@
 <div class="card mb-3">
     <div class="card-body">
         <form method="get" class="row g-3 align-items-end">
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <label class="form-label" for="q">Buscar</label>
                 <input class="form-control" type="text" id="q" name="q" value="<?= e($filters['q']) ?>"
                     placeholder="Código, marca, modelo...">
@@ -40,7 +41,7 @@
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <label class="form-label" for="estado">Estado</label>
                 <select class="form-select" id="estado" name="estado">
                     <option value="">Todos</option>
@@ -49,6 +50,14 @@
                         <?= e(estado_label($estado)) ?>
                     </option>
                     <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="etiqueta">Etiqueta</label>
+                <select class="form-select" id="etiqueta" name="etiqueta">
+                    <option value="" <?= ($filters['etiqueta'] ?? '') === '' ? 'selected' : '' ?>>Todas</option>
+                    <option value="0" <?= ($filters['etiqueta'] ?? '') === '0' ? 'selected' : '' ?>>Pendiente</option>
+                    <option value="1" <?= ($filters['etiqueta'] ?? '') === '1' ? 'selected' : '' ?>>Impresa</option>
                 </select>
             </div>
             <div class="col-md-2">
@@ -87,11 +96,13 @@
                             <th>Equipo</th>
                             <th>Serie</th>
                             <th>Estado</th>
+                            <th class="text-center">Etiqueta</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach ($equipos as $item): ?>
-                        <tr>
+                        <?php $impresa = !empty($item['etiqueta_impresa']); ?>
+                        <tr class="<?= $impresa ? 'etiqueta-row-ok' : 'etiqueta-row-pendiente' ?>">
                             <td>
                                 <input class="form-check-input label-check" type="checkbox" name="ids[]"
                                     value="<?= (int) $item['id'] ?>">
@@ -102,6 +113,25 @@
                             <td><?= e($item['numero_serie'] ?? '—') ?></td>
                             <td><span
                                     class="badge <?= estado_badge_class($item['estado']) ?>"><?= e(estado_label($item['estado'])) ?></span>
+                            </td>
+                            <td class="text-center">
+                                <div class="d-inline-flex align-items-center gap-2">
+                                    <span class="badge etiqueta-estado-badge <?= $impresa ? 'text-bg-success' : 'text-bg-warning' ?>">
+                                        <?= $impresa ? 'Impresa' : 'Pendiente' ?>
+                                    </span>
+                                    <div class="form-check form-switch mb-0" title="<?= $impresa ? 'Etiqueta impresa' : 'Etiqueta pendiente' ?>">
+                                        <input
+                                            class="form-check-input etiqueta-switch"
+                                            type="checkbox"
+                                            role="switch"
+                                            data-tipo="equipo"
+                                            data-id="<?= (int) $item['id'] ?>"
+                                            <?= $impresa ? 'checked' : '' ?>
+                                            <?= $canToggleEtiqueta ? '' : 'disabled' ?>
+                                            aria-label="Etiqueta impresa <?= e($item['codigo']) ?>"
+                                        >
+                                    </div>
+                                </div>
                             </td>
                         </tr>
                         <?php endforeach; ?>
