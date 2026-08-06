@@ -32,6 +32,7 @@ $flash = flash_get();
                 <?php if ($currentUser): ?>
                     <div class="d-flex align-items-center gap-2 text-white-50">
                         <span class="small text-white"><?= e($currentUser['nombre']) ?></span>
+                        <span class="badge text-bg-secondary"><?= e($currentUser['rol'] === 'admin' ? 'Admin' : 'Solo lectura') ?></span>
                         <a class="btn btn-outline-light btn-sm" href="/logout">Salir</a>
                     </div>
                 <?php endif; ?>

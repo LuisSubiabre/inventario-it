@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/bootstrap.php';
 
+require_write();
+
 $pdo = db();
 $id = isset($_GET['id']) ? (int) $_GET['id'] : post_int('id', 0);
 

@@ -8,7 +8,16 @@
         <h1 class="h3 mb-1">Insumos</h1>
         <p class="text-muted mb-0">Toner, cables y otros consumibles por cantidad.</p>
     </div>
-    <a class="btn btn-primary" href="/insumos/crear">Nuevo insumo</a>
+    <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-outline-dark" href="/export/insumos?<?= e(http_build_query(array_filter([
+            'q' => $filters['q'] ?? '',
+            'categoria_id' => $filters['categoria_id'] ?? '',
+            'bajo' => !empty($filters['bajo']) ? '1' : '',
+        ], static fn ($v) => $v !== null && $v !== ''))) ?>">Exportar PDF</a>
+        <?php if (can_write()): ?>
+            <a class="btn btn-primary" href="/insumos/crear">Nuevo insumo</a>
+        <?php endif; ?>
+    </div>
 </div>
 
 <div class="card mb-3">
@@ -77,10 +86,12 @@
                                 </td>
                                 <td><?= (int) $item['stock_minimo'] ?></td>
                                 <td>
-                                    <div class="d-flex gap-1">
-                                        <a class="btn btn-sm btn-primary" href="/insumos/ajustar?id=<?= (int) $item['id'] ?>">Ajustar</a>
-                                        <a class="btn btn-sm btn-outline-secondary" href="/insumos/editar?id=<?= (int) $item['id'] ?>">Editar</a>
-                                    </div>
+                                    <?php if (can_write()): ?>
+                                        <div class="d-flex gap-1">
+                                            <a class="btn btn-sm btn-primary" href="/insumos/ajustar?id=<?= (int) $item['id'] ?>">Ajustar</a>
+                                            <a class="btn btn-sm btn-outline-secondary" href="/insumos/editar?id=<?= (int) $item['id'] ?>">Editar</a>
+                                        </div>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

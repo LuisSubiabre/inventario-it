@@ -23,6 +23,7 @@ CREATE TABLE usuarios (
   nombre VARCHAR(100) NOT NULL,
   usuario VARCHAR(50) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
+  rol ENUM('admin', 'visor') NOT NULL DEFAULT 'admin',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -103,8 +104,10 @@ CREATE TABLE movimientos_insumo (
 
 -- Datos semilla
 -- usuario: admin / contraseña: admin123
-INSERT INTO usuarios (nombre, usuario, password_hash) VALUES
-  ('Administrador', 'admin', '$2y$10$4GxcpCLbunvKlVXNJNHWgOGuN8CcFLHox2fGN0xEFMAXT5.7JlsXO');
+-- usuario: visor / contraseña: visor123
+INSERT INTO usuarios (nombre, usuario, password_hash, rol) VALUES
+  ('Administrador', 'admin', '$2y$10$4GxcpCLbunvKlVXNJNHWgOGuN8CcFLHox2fGN0xEFMAXT5.7JlsXO', 'admin'),
+  ('Usuario consulta', 'visor', '$2y$10$HJXWnd4E4sUurfylnzkAj.dZCTsRsK/rvjBl9r46w49iKKbnN4cTa', 'visor');
 
 INSERT INTO categorias (nombre, tipo) VALUES
   ('Notebook', 'equipo'),

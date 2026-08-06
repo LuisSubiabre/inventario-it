@@ -12,8 +12,12 @@
         <p class="text-muted mb-0">Resumen de equipos informáticos e insumos.</p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
-        <a class="btn btn-primary" href="/equipos/crear">Nuevo equipo</a>
-        <a class="btn btn-outline-secondary" href="/insumos/crear">Nuevo insumo</a>
+        <?php if (can_write()): ?>
+            <a class="btn btn-primary" href="/equipos/crear">Nuevo equipo</a>
+            <a class="btn btn-outline-secondary" href="/insumos/crear">Nuevo insumo</a>
+        <?php endif; ?>
+        <a class="btn btn-outline-dark" href="/export/equipos">Exportar equipos PDF</a>
+        <a class="btn btn-outline-dark" href="/export/insumos">Exportar insumos PDF</a>
     </div>
 </div>
 
@@ -76,7 +80,11 @@
                                 <td><?= e($item['categoria']) ?></td>
                                 <td><span class="badge text-bg-warning"><?= (int) $item['stock'] ?> <?= e($item['unidad']) ?></span></td>
                                 <td><?= (int) $item['stock_minimo'] ?></td>
-                                <td><a class="btn btn-sm btn-primary" href="/insumos/ajustar?id=<?= (int) $item['id'] ?>">Ajustar</a></td>
+                                <td>
+                                    <?php if (can_write()): ?>
+                                        <a class="btn btn-sm btn-primary" href="/insumos/ajustar?id=<?= (int) $item['id'] ?>">Ajustar</a>
+                                    <?php endif; ?>
+                                </td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

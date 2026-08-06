@@ -17,7 +17,23 @@ function current_user(): ?array
         'id' => (int) $_SESSION['user_id'],
         'nombre' => (string) ($_SESSION['user_nombre'] ?? ''),
         'usuario' => (string) ($_SESSION['user_usuario'] ?? ''),
+        'rol' => (string) ($_SESSION['user_rol'] ?? 'visor'),
     ];
+}
+
+function user_role(): string
+{
+    return current_user()['rol'] ?? 'visor';
+}
+
+function can_write(): bool
+{
+    return user_role() === 'admin';
+}
+
+function is_visor(): bool
+{
+    return user_role() === 'visor';
 }
 
 function require_login(): void
@@ -35,9 +51,21 @@ function require_login(): void
     redirect('/login');
 }
 
+function require_write(): void
+{
+    require_login();
+
+    if (can_write()) {
+        return;
+    }
+
+    flash_set('error', 'Tu usuario solo tiene permisos de consulta.');
+    redirect('/');
+}
+
 function attempt_login(string $usuario, string $password): bool
 {
-    $stmt = db()->prepare('SELECT id, nombre, usuario, password_hash FROM usuarios WHERE usuario = ? LIMIT 1');
+    $stmt = db()->prepare('SELECT id, nombre, usuario, password_hash, rol FROM usuarios WHERE usuario = ? LIMIT 1');
     $stmt->execute([$usuario]);
     $user = $stmt->fetch();
 
@@ -49,6 +77,7 @@ function attempt_login(string $usuario, string $password): bool
     $_SESSION['user_id'] = (int) $user['id'];
     $_SESSION['user_nombre'] = $user['nombre'];
     $_SESSION['user_usuario'] = $user['usuario'];
+    $_SESSION['user_rol'] = $user['rol'] ?? 'admin';
 
     return true;
 }

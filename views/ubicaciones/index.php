@@ -18,23 +18,25 @@
 <?php endif; ?>
 
 <div class="row g-4">
-    <div class="col-lg-4">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h2 class="h5 mb-3">Nueva ubicación</h2>
-                <form method="post">
-                    <input type="hidden" name="action" value="create">
-                    <div class="mb-3">
-                        <label class="form-label" for="nombre">Nombre</label>
-                        <input class="form-control" type="text" id="nombre" name="nombre" required placeholder="Ej: Sala de reuniones">
-                    </div>
-                    <button class="btn btn-primary w-100" type="submit">Agregar ubicación</button>
-                </form>
+    <?php if (can_write()): ?>
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Nueva ubicación</h2>
+                    <form method="post">
+                        <input type="hidden" name="action" value="create">
+                        <div class="mb-3">
+                            <label class="form-label" for="nombre">Nombre</label>
+                            <input class="form-control" type="text" id="nombre" name="nombre" required placeholder="Ej: Sala de reuniones">
+                        </div>
+                        <button class="btn btn-primary w-100" type="submit">Agregar ubicación</button>
+                    </form>
+                </div>
             </div>
         </div>
-    </div>
+    <?php endif; ?>
 
-    <div class="col-lg-8">
+    <div class="<?= can_write() ? 'col-lg-8' : 'col-12' ?>">
         <div class="card shadow-sm">
             <div class="card-header bg-white d-flex justify-content-between align-items-center">
                 <span class="fw-semibold">Listado</span>
@@ -49,56 +51,58 @@
                             <div class="catalog-item-main">
                                 <div class="fw-medium"><?= e($ubi['nombre']) ?></div>
                             </div>
-                            <div class="catalog-item-actions">
-                                <button
-                                    type="button"
-                                    class="btn btn-sm btn-outline-primary"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#editUbicacion<?= (int) $ubi['id'] ?>"
-                                >
-                                    Editar
-                                </button>
-                                <button
-                                    type="button"
-                                    class="btn btn-sm btn-outline-danger"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#confirmDeleteModal"
-                                    data-delete-form="deleteUbicacion<?= (int) $ubi['id'] ?>"
-                                    data-delete-title="Eliminar ubicación"
-                                    data-delete-message="¿Seguro que deseas eliminar la ubicación «<?= e($ubi['nombre']) ?>»?"
-                                >
-                                    Eliminar
-                                </button>
-                                <form id="deleteUbicacion<?= (int) $ubi['id'] ?>" method="post" class="d-none">
-                                    <input type="hidden" name="action" value="delete">
-                                    <input type="hidden" name="id" value="<?= (int) $ubi['id'] ?>">
-                                </form>
-                            </div>
-                        </div>
-
-                        <div class="modal fade" id="editUbicacion<?= (int) $ubi['id'] ?>" tabindex="-1" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered">
-                                <div class="modal-content">
-                                    <form method="post">
-                                        <div class="modal-header">
-                                            <h2 class="modal-title fs-5">Editar ubicación</h2>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                                        </div>
-                                        <div class="modal-body">
-                                            <input type="hidden" name="action" value="update">
-                                            <input type="hidden" name="id" value="<?= (int) $ubi['id'] ?>">
-                                            <div class="mb-0">
-                                                <label class="form-label" for="nombre<?= (int) $ubi['id'] ?>">Nombre</label>
-                                                <input class="form-control" type="text" id="nombre<?= (int) $ubi['id'] ?>" name="nombre" value="<?= e($ubi['nombre']) ?>" required>
-                                            </div>
-                                        </div>
-                                        <div class="modal-footer">
-                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                            <button type="submit" class="btn btn-primary">Guardar cambios</button>
-                                        </div>
+                            <?php if (can_write()): ?>
+                                <div class="catalog-item-actions">
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-primary"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#editUbicacion<?= (int) $ubi['id'] ?>"
+                                    >
+                                        Editar
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#confirmDeleteModal"
+                                        data-delete-form="deleteUbicacion<?= (int) $ubi['id'] ?>"
+                                        data-delete-title="Eliminar ubicación"
+                                        data-delete-message="¿Seguro que deseas eliminar la ubicación «<?= e($ubi['nombre']) ?>»?"
+                                    >
+                                        Eliminar
+                                    </button>
+                                    <form id="deleteUbicacion<?= (int) $ubi['id'] ?>" method="post" class="d-none">
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="id" value="<?= (int) $ubi['id'] ?>">
                                     </form>
                                 </div>
-                            </div>
+
+                                <div class="modal fade" id="editUbicacion<?= (int) $ubi['id'] ?>" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <form method="post">
+                                                <div class="modal-header">
+                                                    <h2 class="modal-title fs-5">Editar ubicación</h2>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <input type="hidden" name="action" value="update">
+                                                    <input type="hidden" name="id" value="<?= (int) $ubi['id'] ?>">
+                                                    <div class="mb-0">
+                                                        <label class="form-label" for="nombre<?= (int) $ubi['id'] ?>">Nombre</label>
+                                                        <input class="form-control" type="text" id="nombre<?= (int) $ubi['id'] ?>" name="nombre" value="<?= e($ubi['nombre']) ?>" required>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                                    <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
                         </div>
                     <?php endforeach; ?>
                 <?php endif; ?>

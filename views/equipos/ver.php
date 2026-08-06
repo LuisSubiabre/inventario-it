@@ -8,10 +8,13 @@
         <p class="text-muted mb-0"><?= e(trim(($equipo['marca'] ?? '') . ' ' . ($equipo['modelo'] ?? '')) ?: 'Detalle del equipo') ?></p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
-        <?php if ($equipo['estado'] === 'asignado'): ?>
+        <a class="btn btn-outline-dark" href="/export/equipo?id=<?= (int) $equipo['id'] ?>">Exportar PDF</a>
+        <?php if (can_write() && $equipo['estado'] === 'asignado'): ?>
             <a class="btn btn-warning" href="/equipos/devolver?id=<?= (int) $equipo['id'] ?>">Registrar devolución</a>
         <?php endif; ?>
-        <a class="btn btn-primary" href="/equipos/editar?id=<?= (int) $equipo['id'] ?>">Editar</a>
+        <?php if (can_write()): ?>
+            <a class="btn btn-primary" href="/equipos/editar?id=<?= (int) $equipo['id'] ?>">Editar</a>
+        <?php endif; ?>
         <a class="btn btn-outline-secondary" href="/equipos">Volver</a>
     </div>
 </div>
@@ -29,20 +32,22 @@
             </tbody>
         </table>
 
-        <button
-            type="button"
-            class="btn btn-danger"
-            data-bs-toggle="modal"
-            data-bs-target="#confirmDeleteModal"
-            data-delete-form="deleteEquipoForm"
-            data-delete-title="Eliminar equipo"
-            data-delete-message="¿Seguro que deseas eliminar el equipo «<?= e($equipo['codigo']) ?>»? Se borrará también su historial de movimientos."
-        >
-            Eliminar equipo
-        </button>
-        <form id="deleteEquipoForm" method="post" action="/equipos/eliminar" class="d-none">
-            <input type="hidden" name="id" value="<?= (int) $equipo['id'] ?>">
-        </form>
+        <?php if (can_write()): ?>
+            <button
+                type="button"
+                class="btn btn-danger"
+                data-bs-toggle="modal"
+                data-bs-target="#confirmDeleteModal"
+                data-delete-form="deleteEquipoForm"
+                data-delete-title="Eliminar equipo"
+                data-delete-message="¿Seguro que deseas eliminar el equipo «<?= e($equipo['codigo']) ?>»? Se borrará también su historial de movimientos."
+            >
+                Eliminar equipo
+            </button>
+            <form id="deleteEquipoForm" method="post" action="/equipos/eliminar" class="d-none">
+                <input type="hidden" name="id" value="<?= (int) $equipo['id'] ?>">
+            </form>
+        <?php endif; ?>
     </div>
 </div>
 

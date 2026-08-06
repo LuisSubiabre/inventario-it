@@ -8,6 +8,7 @@ $pdo = db();
 $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_write();
     $action = post_string('action');
 
     if ($action === 'create') {
