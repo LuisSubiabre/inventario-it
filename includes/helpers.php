@@ -152,8 +152,12 @@ function categoria_prefijo(?string $prefijo, string $nombre): string
  * Genera el siguiente código de inventario con formato PREFIJO-001.
  * Debe llamarse dentro de una transacción.
  */
-function siguiente_codigo_equipo(PDO $pdo, int $categoriaId): string
+function siguiente_codigo_en_tabla(PDO $pdo, int $categoriaId, string $tabla): string
 {
+    if (!in_array($tabla, ['equipos', 'audio'], true)) {
+        throw new InvalidArgumentException('Tabla de códigos no válida.');
+    }
+
     $stmt = $pdo->prepare('SELECT nombre, codigo_prefijo FROM categorias WHERE id = ? FOR UPDATE');
     $stmt->execute([$categoriaId]);
     $categoria = $stmt->fetch();
@@ -166,7 +170,7 @@ function siguiente_codigo_equipo(PDO $pdo, int $categoriaId): string
     $like = $prefijo . '-%';
 
     $maxStmt = $pdo->prepare(
-        "SELECT codigo FROM equipos
+        "SELECT codigo FROM {$tabla}
          WHERE codigo LIKE ?
          ORDER BY CAST(SUBSTRING_INDEX(codigo, '-', -1) AS UNSIGNED) DESC
          LIMIT 1
@@ -175,6 +179,50 @@ function siguiente_codigo_equipo(PDO $pdo, int $categoriaId): string
     $maxStmt->execute([$like]);
     $ultimo = $maxStmt->fetchColumn();
 
+    $siguiente = 1;
+    if (is_string($ultimo) && preg_match('/-(\d+)$/', $ultimo, $m)) {
+        $siguiente = ((int) $m[1]) + 1;
+    }
+
+    return sprintf('%s-%03d', $prefijo, $siguiente);
+}
+
+function siguiente_codigo_equipo(PDO $pdo, int $categoriaId): string
+{
+    return siguiente_codigo_en_tabla($pdo, $categoriaId, 'equipos');
+}
+
+function siguiente_codigo_audio(PDO $pdo, int $categoriaId): string
+{
+    return siguiente_codigo_en_tabla($pdo, $categoriaId, 'audio');
+}
+
+function categoria_tipo_label(string $tipo): string
+{
+    return match ($tipo) {
+        'equipo' => 'Equipo IT',
+        'insumo' => 'Insumo',
+        'audio' => 'Audio',
+        default => $tipo,
+    };
+}
+
+/** Vista previa del próximo código (sin bloquear filas). */
+function preview_proximo_codigo(PDO $pdo, string $tabla, string $prefijo): string
+{
+    if (!in_array($tabla, ['equipos', 'audio'], true)) {
+        throw new InvalidArgumentException('Tabla de códigos no válida.');
+    }
+
+    $like = $prefijo . '-%';
+    $maxStmt = $pdo->prepare(
+        "SELECT codigo FROM {$tabla}
+         WHERE codigo LIKE ?
+         ORDER BY CAST(SUBSTRING_INDEX(codigo, '-', -1) AS UNSIGNED) DESC
+         LIMIT 1"
+    );
+    $maxStmt->execute([$like]);
+    $ultimo = $maxStmt->fetchColumn();
     $siguiente = 1;
     if (is_string($ultimo) && preg_match('/-(\d+)$/', $ultimo, $m)) {
         $siguiente = ((int) $m[1]) + 1;
@@ -209,6 +257,34 @@ function qr_svg(string $texto, int $size = 96): string
     }
 
     return $svg;
+}
+
+/**
+ * Parsea ids desde ?ids=1,2,3 o ?ids[]=1&ids[]=2.
+ *
+ * @return list<int>
+ */
+function parse_request_ids(): array
+{
+    $ids = [];
+
+    if (isset($_GET['ids']) && is_array($_GET['ids'])) {
+        foreach ($_GET['ids'] as $raw) {
+            $id = (int) $raw;
+            if ($id > 0) {
+                $ids[] = $id;
+            }
+        }
+    } elseif (isset($_GET['ids']) && is_string($_GET['ids']) && $_GET['ids'] !== '') {
+        foreach (explode(',', $_GET['ids']) as $raw) {
+            $id = (int) trim($raw);
+            if ($id > 0) {
+                $ids[] = $id;
+            }
+        }
+    }
+
+    return array_values(array_unique($ids));
 }
 
 function post_string(string $key, string $default = ''): string

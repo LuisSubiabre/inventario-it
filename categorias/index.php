@@ -19,10 +19,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($nombre === '') {
             $errors[] = 'El nombre es obligatorio.';
         }
-        if (!in_array($tipo, ['equipo', 'insumo'], true)) {
+        if (!in_array($tipo, ['equipo', 'insumo', 'audio'], true)) {
             $errors[] = 'Tipo inválido.';
         }
-        if ($tipo === 'equipo' && $prefijo === '') {
+        if (in_array($tipo, ['equipo', 'audio'], true) && $prefijo === '') {
             $prefijo = prefijo_desde_nombre($nombre);
         }
         if ($tipo === 'insumo') {
@@ -47,10 +47,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $tipo = post_string('tipo');
         $prefijo = normalizar_prefijo(post_string('codigo_prefijo'));
 
-        if ($nombre === '' || !in_array($tipo, ['equipo', 'insumo'], true)) {
+        if ($nombre === '' || !in_array($tipo, ['equipo', 'insumo', 'audio'], true)) {
             $errors[] = 'Datos inválidos para actualizar.';
         } else {
-            if ($tipo === 'equipo' && $prefijo === '') {
+            if (in_array($tipo, ['equipo', 'audio'], true) && $prefijo === '') {
                 $prefijo = prefijo_desde_nombre($nombre);
             }
             if ($tipo === 'insumo') {
@@ -76,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash_set('success', 'Categoría eliminada.');
             redirect('/categorias');
         } catch (PDOException $e) {
-            flash_set('error', 'No se puede eliminar: hay equipos o insumos asociados.');
+            flash_set('error', 'No se puede eliminar: hay equipos, audio o insumos asociados.');
             redirect('/categorias');
         }
     }

@@ -16,9 +16,12 @@ RewriteRule ^export/equipo$ export/equipo.php [L]
 RewriteRule ^usuarios$ usuarios/index.php [L]
 RewriteRule ^etiquetas$ etiquetas/index.php [L]
 RewriteRule ^equipos$ equipos/index.php [L]
+RewriteRule ^audio$ audio/index.php [L]
 RewriteRule ^insumos$ insumos/index.php [L]
 RewriteRule ^categorias$ categorias/index.php [L]
 RewriteRule ^ubicaciones$ ubicaciones/index.php [L]
+RewriteRule ^export/audio$ export/audio.php [L]
+RewriteRule ^export/audio-item$ export/audio-item.php [L]
 
 # URLs limpias: /equipos/crear -> equipos/crear.php
 RewriteCond %{REQUEST_FILENAME} !-d

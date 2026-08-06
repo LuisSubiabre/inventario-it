@@ -1,0 +1,102 @@
+<?php
+/** @var array $item */
+/** @var array $movimientos */
+?>
+<div class="page-header">
+    <div>
+        <h1 class="h3 mb-1"><?= e($item['codigo']) ?></h1>
+        <p class="text-muted mb-0"><?= e(trim(($item['marca'] ?? '') . ' ' . ($item['modelo'] ?? '')) ?: 'Detalle del ítem') ?></p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <?php if (can('exportar.pdf')): ?>
+            <a class="btn btn-outline-dark" href="/export/audio-item?id=<?= (int) $item['id'] ?>">Exportar PDF</a>
+        <?php endif; ?>
+        <?php if (can('audio.devolver') && $item['estado'] === 'asignado'): ?>
+            <a class="btn btn-warning" href="/audio/devolver?id=<?= (int) $item['id'] ?>">Registrar devolución</a>
+        <?php endif; ?>
+        <?php if (can('audio.editar')): ?>
+            <a class="btn btn-primary" href="/audio/editar?id=<?= (int) $item['id'] ?>">Editar</a>
+        <?php endif; ?>
+        <a class="btn btn-outline-secondary" href="/audio">Volver</a>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <table class="table mb-3">
+            <tbody>
+                <tr><th style="width:180px">Categoría</th><td><?= e($item['categoria']) ?></td></tr>
+                <tr><th>Número de serie</th><td><?= e($item['numero_serie'] ?? '—') ?></td></tr>
+                <tr><th>Estado</th><td><span class="badge <?= estado_badge_class($item['estado']) ?>"><?= e(estado_label($item['estado'])) ?></span></td></tr>
+                <tr><th>Asignado a</th><td><?= e($item['asignado_a'] ?? '—') ?></td></tr>
+                <tr><th>Ubicación</th><td><?= e($item['ubicacion'] ?? '—') ?></td></tr>
+                <tr><th>Notas</th><td><?= nl2br(e($item['notas'] ?? '—')) ?></td></tr>
+            </tbody>
+        </table>
+
+        <?php if (can('audio.eliminar')): ?>
+            <button
+                type="button"
+                class="btn btn-danger"
+                data-bs-toggle="modal"
+                data-bs-target="#confirmDeleteModal"
+                data-delete-form="deleteAudioForm"
+                data-delete-title="Eliminar ítem"
+                data-delete-message="¿Seguro que deseas eliminar el ítem «<?= e($item['codigo']) ?>»? Se borrará también su historial de movimientos."
+            >
+                Eliminar ítem
+            </button>
+            <form id="deleteAudioForm" method="post" action="/audio/eliminar" class="d-none">
+                <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
+            </form>
+        <?php endif; ?>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h2 class="h5">Historial de movimientos</h2>
+        <?php if (!$movimientos): ?>
+            <p class="text-muted mb-0">No hay movimientos registrados.</p>
+        <?php else: ?>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Motivo</th>
+                            <th>Detalle</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($movimientos as $mov): ?>
+                            <tr>
+                                <td>
+                                    <?php if (!empty($mov['fecha'])): ?>
+                                        <?= e(format_date($mov['fecha'])) ?>
+                                    <?php else: ?>
+                                        <?= e(date('d/m/Y H:i', strtotime($mov['created_at']))) ?>
+                                    <?php endif; ?>
+                                </td>
+                                <td>
+                                    <span class="badge <?= $mov['tipo'] === 'devolucion' ? 'text-bg-warning' : 'text-bg-secondary' ?>">
+                                        <?= e(movimiento_tipo_label($mov['tipo'])) ?>
+                                    </span>
+                                </td>
+                                <td>
+                                    <?php if (!empty($mov['motivo'])): ?>
+                                        <?= e(motivo_devolucion_label($mov['motivo'])) ?>
+                                    <?php else: ?>
+                                        —
+                                    <?php endif; ?>
+                                </td>
+                                <td><?= e($mov['detalle'] ?? '') ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </div>
+</div>

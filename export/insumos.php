@@ -8,6 +8,7 @@ require_once __DIR__ . '/../includes/pdf.php';
 
 $pdo = db();
 
+$ids = parse_request_ids();
 $categoriaId = isset($_GET['categoria_id']) && $_GET['categoria_id'] !== '' ? (int) $_GET['categoria_id'] : null;
 $soloBajo = isset($_GET['bajo']) && $_GET['bajo'] === '1';
 $q = trim((string) ($_GET['q'] ?? ''));
@@ -18,17 +19,23 @@ $sql = "SELECT i.*, c.nombre AS categoria
         WHERE 1=1";
 $params = [];
 
-if ($categoriaId) {
-    $sql .= ' AND i.categoria_id = ?';
-    $params[] = $categoriaId;
-}
-if ($soloBajo) {
-    $sql .= ' AND i.stock <= i.stock_minimo';
-}
-if ($q !== '') {
-    $sql .= ' AND (i.nombre LIKE ? OR i.marca LIKE ?)';
-    $like = '%' . $q . '%';
-    array_push($params, $like, $like);
+if ($ids) {
+    $placeholders = implode(',', array_fill(0, count($ids), '?'));
+    $sql .= " AND i.id IN ($placeholders)";
+    array_push($params, ...$ids);
+} else {
+    if ($categoriaId) {
+        $sql .= ' AND i.categoria_id = ?';
+        $params[] = $categoriaId;
+    }
+    if ($soloBajo) {
+        $sql .= ' AND i.stock <= i.stock_minimo';
+    }
+    if ($q !== '') {
+        $sql .= ' AND (i.nombre LIKE ? OR i.marca LIKE ?)';
+        $like = '%' . $q . '%';
+        array_push($params, $like, $like);
+    }
 }
 
 $sql .= ' ORDER BY i.nombre ASC';

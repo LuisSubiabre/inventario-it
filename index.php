@@ -22,7 +22,21 @@ foreach ($equiposPorEstado as $row) {
 }
 
 $totalEquipos = array_sum($totalesEstado);
+$totalAudio = (int) $pdo->query('SELECT COUNT(*) FROM audio')->fetchColumn();
 $totalInsumos = (int) $pdo->query('SELECT COUNT(*) FROM insumos')->fetchColumn();
+
+$audioPorEstado = $pdo->query(
+    "SELECT estado, COUNT(*) AS total FROM audio GROUP BY estado"
+)->fetchAll();
+$totalesAudioEstado = [
+    'disponible' => 0,
+    'asignado' => 0,
+    'reparacion' => 0,
+    'baja' => 0,
+];
+foreach ($audioPorEstado as $row) {
+    $totalesAudioEstado[$row['estado']] = (int) $row['total'];
+}
 
 $stockBajo = $pdo->query(
     "SELECT i.*, c.nombre AS categoria
@@ -49,12 +63,23 @@ $ultimosInsumos = $pdo->query(
      LIMIT 8"
 )->fetchAll();
 
+$ultimosAudio = $pdo->query(
+    "SELECT m.*, a.codigo, a.marca, a.modelo
+     FROM movimientos_audio m
+     JOIN audio a ON a.id = m.audio_id
+     ORDER BY m.created_at DESC
+     LIMIT 8"
+)->fetchAll();
+
 render('dashboard', [
     'title' => 'Inicio',
     'totalEquipos' => $totalEquipos,
     'totalesEstado' => $totalesEstado,
+    'totalAudio' => $totalAudio,
+    'totalesAudioEstado' => $totalesAudioEstado,
     'totalInsumos' => $totalInsumos,
     'stockBajo' => $stockBajo,
     'ultimosEquipos' => $ultimosEquipos,
     'ultimosInsumos' => $ultimosInsumos,
+    'ultimosAudio' => $ultimosAudio,
 ]);

@@ -1,25 +1,32 @@
 <?php
 /** @var int $totalEquipos */
 /** @var array $totalesEstado */
+/** @var int $totalAudio */
+/** @var array $totalesAudioEstado */
 /** @var int $totalInsumos */
 /** @var array $stockBajo */
 /** @var array $ultimosEquipos */
 /** @var array $ultimosInsumos */
+/** @var array $ultimosAudio */
 ?>
 <div class="page-header">
     <div>
         <h1 class="h3 mb-1">Panel de inventario</h1>
-        <p class="text-muted mb-0">Resumen de equipos informáticos e insumos.</p>
+        <p class="text-muted mb-0">Resumen de equipos IT, audio e insumos.</p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
         <?php if (can('equipos.crear')): ?>
             <a class="btn btn-primary" href="/equipos/crear">Nuevo equipo</a>
+        <?php endif; ?>
+        <?php if (can('audio.crear')): ?>
+            <a class="btn btn-outline-primary" href="/audio/crear">Nuevo audio</a>
         <?php endif; ?>
         <?php if (can('insumos.crear')): ?>
             <a class="btn btn-outline-secondary" href="/insumos/crear">Nuevo insumo</a>
         <?php endif; ?>
         <?php if (can('exportar.pdf')): ?>
             <a class="btn btn-outline-dark" href="/export/equipos">Exportar equipos PDF</a>
+            <a class="btn btn-outline-dark" href="/export/audio">Exportar audio PDF</a>
             <a class="btn btn-outline-dark" href="/export/insumos">Exportar insumos PDF</a>
         <?php endif; ?>
     </div>
@@ -29,7 +36,7 @@
     <div class="col-6 col-lg-3">
         <div class="card text-center h-100">
             <div class="card-body">
-                <div class="text-muted small">Equipos</div>
+                <div class="text-muted small">Equipos IT</div>
                 <div class="fs-3 fw-semibold"><?= (int) $totalEquipos ?></div>
             </div>
         </div>
@@ -37,16 +44,17 @@
     <div class="col-6 col-lg-3">
         <div class="card text-center h-100">
             <div class="card-body">
-                <div class="text-muted small">Disponibles</div>
-                <div class="fs-3 fw-semibold"><?= (int) $totalesEstado['disponible'] ?></div>
+                <div class="text-muted small">Audio</div>
+                <div class="fs-3 fw-semibold"><?= (int) $totalAudio ?></div>
+                <div class="small text-muted"><?= (int) $totalesAudioEstado['disponible'] ?> disponibles</div>
             </div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="card text-center h-100">
             <div class="card-body">
-                <div class="text-muted small">Asignados</div>
-                <div class="fs-3 fw-semibold"><?= (int) $totalesEstado['asignado'] ?></div>
+                <div class="text-muted small">Equipos disponibles</div>
+                <div class="fs-3 fw-semibold"><?= (int) $totalesEstado['disponible'] ?></div>
             </div>
         </div>
     </div>
@@ -99,7 +107,7 @@
 </div>
 
 <div class="row g-3">
-    <div class="col-lg-7">
+    <div class="col-lg-4">
         <div class="card h-100">
             <div class="card-body">
                 <h2 class="h5">Últimos movimientos de equipos</h2>
@@ -113,16 +121,14 @@
                                     <th>Fecha</th>
                                     <th>Equipo</th>
                                     <th>Tipo</th>
-                                    <th>Detalle</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <?php foreach ($ultimosEquipos as $mov): ?>
                                     <tr>
                                         <td><?= e(date('d/m/Y H:i', strtotime($mov['created_at']))) ?></td>
-                                        <td><?= e($mov['codigo']) ?> · <?= e(trim(($mov['marca'] ?? '') . ' ' . ($mov['modelo'] ?? ''))) ?></td>
+                                        <td><?= e($mov['codigo']) ?></td>
                                         <td><?= e($mov['tipo']) ?></td>
-                                        <td><?= e($mov['detalle'] ?? '') ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
@@ -132,7 +138,38 @@
             </div>
         </div>
     </div>
-    <div class="col-lg-5">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5">Últimos movimientos de audio</h2>
+                <?php if (!$ultimosAudio): ?>
+                    <p class="text-muted mb-0">Aún no hay movimientos.</p>
+                <?php else: ?>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Ítem</th>
+                                    <th>Tipo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($ultimosAudio as $mov): ?>
+                                    <tr>
+                                        <td><?= e(date('d/m/Y H:i', strtotime($mov['created_at']))) ?></td>
+                                        <td><?= e($mov['codigo']) ?></td>
+                                        <td><?= e($mov['tipo']) ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
         <div class="card h-100">
             <div class="card-body">
                 <h2 class="h5">Últimos movimientos de insumos</h2>

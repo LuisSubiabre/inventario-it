@@ -2,6 +2,12 @@
 /** @var array $insumos */
 /** @var array $categorias */
 /** @var array $filters */
+$exportQuery = http_build_query(array_filter([
+    'q' => $filters['q'] ?? '',
+    'categoria_id' => $filters['categoria_id'] ?? '',
+    'bajo' => !empty($filters['bajo']) ? '1' : '',
+], static fn ($v) => $v !== null && $v !== ''));
+$exportBase = '/export/insumos' . ($exportQuery !== '' ? '?' . $exportQuery : '');
 ?>
 <div class="page-header">
     <div>
@@ -10,11 +16,14 @@
     </div>
     <div class="d-flex gap-2 flex-wrap">
         <?php if (can('exportar.pdf')): ?>
-            <a class="btn btn-outline-dark" href="/export/insumos?<?= e(http_build_query(array_filter([
-                'q' => $filters['q'] ?? '',
-                'categoria_id' => $filters['categoria_id'] ?? '',
-                'bajo' => !empty($filters['bajo']) ? '1' : '',
-            ], static fn ($v) => $v !== null && $v !== ''))) ?>">Exportar PDF</a>
+            <a class="btn btn-outline-dark" href="<?= e($exportBase) ?>">Exportar todos</a>
+            <button
+                type="button"
+                class="btn btn-dark"
+                id="btnExportSelected"
+                data-export-url="/export/insumos"
+                disabled
+            >Exportar seleccionados</button>
         <?php endif; ?>
         <?php if (can('insumos.crear')): ?>
             <a class="btn btn-primary" href="/insumos/crear">Nuevo insumo</a>
@@ -58,6 +67,15 @@
 </div>
 
 <div class="card">
+    <?php if (can('exportar.pdf') && $insumos): ?>
+        <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" id="selectAllExport">
+                <label class="form-check-label" for="selectAllExport">Seleccionar todos</label>
+            </div>
+            <span class="text-muted small" id="exportSelectedCount">0 seleccionados</span>
+        </div>
+    <?php endif; ?>
     <div class="card-body">
         <?php if (!$insumos): ?>
             <p class="text-muted mb-0">No hay insumos con esos filtros.</p>
@@ -66,6 +84,9 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead>
                         <tr>
+                            <?php if (can('exportar.pdf')): ?>
+                                <th style="width:48px"></th>
+                            <?php endif; ?>
                             <th>Nombre</th>
                             <th>Categoría</th>
                             <th>Marca</th>
@@ -78,6 +99,11 @@
                         <?php foreach ($insumos as $item): ?>
                             <?php $bajo = (int) $item['stock'] <= (int) $item['stock_minimo']; ?>
                             <tr>
+                                <?php if (can('exportar.pdf')): ?>
+                                    <td>
+                                        <input class="form-check-input export-check" type="checkbox" value="<?= (int) $item['id'] ?>">
+                                    </td>
+                                <?php endif; ?>
                                 <td><?= e($item['nombre']) ?></td>
                                 <td><?= e($item['categoria']) ?></td>
                                 <td><?= e($item['marca'] ?? '—') ?></td>

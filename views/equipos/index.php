@@ -3,6 +3,13 @@
 /** @var array $categorias */
 /** @var array $ubicaciones */
 /** @var array $filters */
+$exportQuery = http_build_query(array_filter([
+    'q' => $filters['q'] ?? '',
+    'categoria_id' => $filters['categoria_id'] ?? '',
+    'estado' => $filters['estado'] ?? '',
+    'ubicacion_id' => $filters['ubicacion_id'] ?? '',
+], static fn ($v) => $v !== null && $v !== ''));
+$exportBase = '/export/equipos' . ($exportQuery !== '' ? '?' . $exportQuery : '');
 ?>
 <div class="page-header">
     <div>
@@ -11,12 +18,14 @@
     </div>
     <div class="d-flex gap-2 flex-wrap">
         <?php if (can('exportar.pdf')): ?>
-            <a class="btn btn-outline-dark" href="/export/equipos?<?= e(http_build_query(array_filter([
-                'q' => $filters['q'] ?? '',
-                'categoria_id' => $filters['categoria_id'] ?? '',
-                'estado' => $filters['estado'] ?? '',
-                'ubicacion_id' => $filters['ubicacion_id'] ?? '',
-            ], static fn ($v) => $v !== null && $v !== ''))) ?>">Exportar PDF</a>
+            <a class="btn btn-outline-dark" href="<?= e($exportBase) ?>">Exportar todos</a>
+            <button
+                type="button"
+                class="btn btn-dark"
+                id="btnExportSelected"
+                data-export-url="/export/equipos"
+                disabled
+            >Exportar seleccionados</button>
         <?php endif; ?>
         <?php if (can('etiquetas.imprimir')): ?>
             <a class="btn btn-outline-secondary" href="/etiquetas">Imprimir etiquetas</a>
@@ -78,6 +87,15 @@
 </div>
 
 <div class="card">
+    <?php if (can('exportar.pdf') && $equipos): ?>
+        <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" id="selectAllExport">
+                <label class="form-check-label" for="selectAllExport">Seleccionar todos</label>
+            </div>
+            <span class="text-muted small" id="exportSelectedCount">0 seleccionados</span>
+        </div>
+    <?php endif; ?>
     <div class="card-body">
         <?php if (!$equipos): ?>
             <p class="text-muted mb-0">No hay equipos con esos filtros.</p>
@@ -86,6 +104,9 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead>
                         <tr>
+                            <?php if (can('exportar.pdf')): ?>
+                                <th style="width:48px"></th>
+                            <?php endif; ?>
                             <th>Código</th>
                             <th>Categoría</th>
                             <th>Equipo</th>
@@ -99,6 +120,11 @@
                     <tbody>
                         <?php foreach ($equipos as $item): ?>
                             <tr>
+                                <?php if (can('exportar.pdf')): ?>
+                                    <td>
+                                        <input class="form-check-input export-check" type="checkbox" value="<?= (int) $item['id'] ?>">
+                                    </td>
+                                <?php endif; ?>
                                 <td><a href="/equipos/ver?id=<?= (int) $item['id'] ?>"><?= e($item['codigo']) ?></a></td>
                                 <td><?= e($item['categoria']) ?></td>
                                 <td><?= e(trim(($item['marca'] ?? '') . ' ' . ($item['modelo'] ?? '')) ?: '—') ?></td>

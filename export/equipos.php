@@ -8,6 +8,7 @@ require_once __DIR__ . '/../includes/pdf.php';
 
 $pdo = db();
 
+$ids = parse_request_ids();
 $categoriaId = isset($_GET['categoria_id']) && $_GET['categoria_id'] !== '' ? (int) $_GET['categoria_id'] : null;
 $estado = isset($_GET['estado']) && $_GET['estado'] !== '' ? (string) $_GET['estado'] : null;
 $ubicacionId = isset($_GET['ubicacion_id']) && $_GET['ubicacion_id'] !== '' ? (int) $_GET['ubicacion_id'] : null;
@@ -20,22 +21,28 @@ $sql = "SELECT e.*, c.nombre AS categoria, u.nombre AS ubicacion
         WHERE 1=1";
 $params = [];
 
-if ($categoriaId) {
-    $sql .= ' AND e.categoria_id = ?';
-    $params[] = $categoriaId;
-}
-if ($estado) {
-    $sql .= ' AND e.estado = ?';
-    $params[] = $estado;
-}
-if ($ubicacionId) {
-    $sql .= ' AND e.ubicacion_id = ?';
-    $params[] = $ubicacionId;
-}
-if ($q !== '') {
-    $sql .= ' AND (e.codigo LIKE ? OR e.marca LIKE ? OR e.modelo LIKE ? OR e.numero_serie LIKE ? OR e.asignado_a LIKE ?)';
-    $like = '%' . $q . '%';
-    array_push($params, $like, $like, $like, $like, $like);
+if ($ids) {
+    $placeholders = implode(',', array_fill(0, count($ids), '?'));
+    $sql .= " AND e.id IN ($placeholders)";
+    array_push($params, ...$ids);
+} else {
+    if ($categoriaId) {
+        $sql .= ' AND e.categoria_id = ?';
+        $params[] = $categoriaId;
+    }
+    if ($estado) {
+        $sql .= ' AND e.estado = ?';
+        $params[] = $estado;
+    }
+    if ($ubicacionId) {
+        $sql .= ' AND e.ubicacion_id = ?';
+        $params[] = $ubicacionId;
+    }
+    if ($q !== '') {
+        $sql .= ' AND (e.codigo LIKE ? OR e.marca LIKE ? OR e.modelo LIKE ? OR e.numero_serie LIKE ? OR e.asignado_a LIKE ?)';
+        $like = '%' . $q . '%';
+        array_push($params, $like, $like, $like, $like, $like);
+    }
 }
 
 $sql .= ' ORDER BY e.codigo ASC';

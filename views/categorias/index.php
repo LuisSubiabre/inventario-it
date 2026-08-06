@@ -3,12 +3,13 @@
 /** @var array $errors */
 
 $equipos = array_values(array_filter($categorias, static fn ($c) => $c['tipo'] === 'equipo'));
+$audioCats = array_values(array_filter($categorias, static fn ($c) => $c['tipo'] === 'audio'));
 $insumosCats = array_values(array_filter($categorias, static fn ($c) => $c['tipo'] === 'insumo'));
 ?>
 <div class="page-header">
     <div>
         <h1 class="h3 mb-1">Categorías</h1>
-        <p class="text-muted mb-0">Clasificación de equipos e insumos. El prefijo define códigos como NB-001.</p>
+        <p class="text-muted mb-0">Clasificación de equipos IT, audio e insumos. El prefijo define códigos como NB-001 o MIC-001.</p>
     </div>
 </div>
 
@@ -35,14 +36,15 @@ $insumosCats = array_values(array_filter($categorias, static fn ($c) => $c['tipo
                         <div class="mb-3">
                             <label class="form-label" for="tipo">Tipo</label>
                             <select class="form-select" id="tipo" name="tipo" required>
-                                <option value="equipo">Equipo</option>
+                                <option value="equipo">Equipo IT</option>
+                                <option value="audio">Audio</option>
                                 <option value="insumo">Insumo</option>
                             </select>
                         </div>
                         <div class="mb-3" id="prefijoCreateBox">
                             <label class="form-label" for="codigo_prefijo">Prefijo de código</label>
-                            <input class="form-control text-uppercase" type="text" id="codigo_prefijo" name="codigo_prefijo" maxlength="5" placeholder="Ej: MN">
-                            <div class="form-text">Para equipos. Si lo dejas vacío, se genera desde el nombre.</div>
+                            <input class="form-control text-uppercase" type="text" id="codigo_prefijo" name="codigo_prefijo" maxlength="5" placeholder="Ej: MIC">
+                            <div class="form-text">Para equipos IT y audio. Si lo dejas vacío, se genera desde el nombre.</div>
                         </div>
                         <button class="btn btn-primary w-100" type="submit">Agregar categoría</button>
                     </form>
@@ -59,7 +61,8 @@ $insumosCats = array_values(array_filter($categorias, static fn ($c) => $c['tipo
         <?php else: ?>
             <?php
             $grupos = [
-                'equipo' => ['titulo' => 'Equipos', 'items' => $equipos, 'badge' => 'text-bg-primary'],
+                'equipo' => ['titulo' => 'Equipos IT', 'items' => $equipos, 'badge' => 'text-bg-primary'],
+                'audio' => ['titulo' => 'Audio', 'items' => $audioCats, 'badge' => 'text-bg-info'],
                 'insumo' => ['titulo' => 'Insumos', 'items' => $insumosCats, 'badge' => 'text-bg-success'],
             ];
             ?>
@@ -78,8 +81,8 @@ $insumosCats = array_values(array_filter($categorias, static fn ($c) => $c['tipo
                                 <div class="catalog-item-main">
                                     <div class="fw-medium"><?= e($cat['nombre']) ?></div>
                                     <div class="d-flex gap-1 flex-wrap mt-1">
-                                        <span class="badge <?= $grupo['badge'] ?>"><?= e(ucfirst($cat['tipo'])) ?></span>
-                                        <?php if ($cat['tipo'] === 'equipo'): ?>
+                                        <span class="badge <?= $grupo['badge'] ?>"><?= e(categoria_tipo_label($cat['tipo'])) ?></span>
+                                        <?php if (in_array($cat['tipo'], ['equipo', 'audio'], true)): ?>
                                             <span class="badge text-bg-light text-dark border">
                                                 Prefijo <?= e($cat['codigo_prefijo'] ?: prefijo_desde_nombre($cat['nombre'])) ?>
                                             </span>
@@ -131,7 +134,8 @@ $insumosCats = array_values(array_filter($categorias, static fn ($c) => $c['tipo
                                                         <div class="mb-3">
                                                             <label class="form-label" for="tipo<?= (int) $cat['id'] ?>">Tipo</label>
                                                             <select class="form-select tipo-edit" id="tipo<?= (int) $cat['id'] ?>" name="tipo" required data-prefijo-box="prefijoBox<?= (int) $cat['id'] ?>">
-                                                                <option value="equipo" <?= $cat['tipo'] === 'equipo' ? 'selected' : '' ?>>Equipo</option>
+                                                                <option value="equipo" <?= $cat['tipo'] === 'equipo' ? 'selected' : '' ?>>Equipo IT</option>
+                                                                <option value="audio" <?= $cat['tipo'] === 'audio' ? 'selected' : '' ?>>Audio</option>
                                                                 <option value="insumo" <?= $cat['tipo'] === 'insumo' ? 'selected' : '' ?>>Insumo</option>
                                                             </select>
                                                         </div>
@@ -162,9 +166,10 @@ $insumosCats = array_values(array_filter($categorias, static fn ($c) => $c['tipo
 document.addEventListener('DOMContentLoaded', () => {
   const tipoCreate = document.getElementById('tipo');
   const prefijoCreateBox = document.getElementById('prefijoCreateBox');
+  const usesPrefijo = (tipo) => tipo === 'equipo' || tipo === 'audio';
   const syncCreate = () => {
     if (!tipoCreate || !prefijoCreateBox) return;
-    prefijoCreateBox.style.display = tipoCreate.value === 'equipo' ? '' : 'none';
+    prefijoCreateBox.style.display = usesPrefijo(tipoCreate.value) ? '' : 'none';
   };
   tipoCreate?.addEventListener('change', syncCreate);
   syncCreate();
@@ -172,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.tipo-edit').forEach((el) => {
     el.addEventListener('change', () => {
       const box = document.getElementById(el.dataset.prefijoBox);
-      if (box) box.style.display = el.value === 'equipo' ? '' : 'none';
+      if (box) box.style.display = usesPrefijo(el.value) ? '' : 'none';
     });
   });
 });

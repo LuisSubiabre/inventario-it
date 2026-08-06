@@ -10,8 +10,10 @@ SET FOREIGN_KEY_CHECKS = 0;
 
 DROP TABLE IF EXISTS movimientos_insumo;
 DROP TABLE IF EXISTS movimientos_equipo;
+DROP TABLE IF EXISTS movimientos_audio;
 DROP TABLE IF EXISTS insumos;
 DROP TABLE IF EXISTS equipos;
+DROP TABLE IF EXISTS audio;
 DROP TABLE IF EXISTS ubicaciones;
 DROP TABLE IF EXISTS categorias;
 DROP TABLE IF EXISTS usuarios;
@@ -31,7 +33,7 @@ CREATE TABLE usuarios (
 CREATE TABLE categorias (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(100) NOT NULL,
-  tipo ENUM('equipo', 'insumo') NOT NULL,
+  tipo ENUM('equipo', 'insumo', 'audio') NOT NULL,
   codigo_prefijo VARCHAR(10) NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_categorias_nombre_tipo (nombre, tipo)
@@ -64,6 +66,27 @@ CREATE TABLE equipos (
   CONSTRAINT fk_equipos_ubicacion FOREIGN KEY (ubicacion_id) REFERENCES ubicaciones(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE audio (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  categoria_id INT UNSIGNED NOT NULL,
+  ubicacion_id INT UNSIGNED NULL,
+  codigo VARCHAR(50) NOT NULL,
+  marca VARCHAR(100) NULL,
+  modelo VARCHAR(100) NULL,
+  numero_serie VARCHAR(100) NULL,
+  estado ENUM('disponible', 'asignado', 'reparacion', 'baja') NOT NULL DEFAULT 'disponible',
+  asignado_a VARCHAR(150) NULL,
+  notas TEXT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_audio_codigo (codigo),
+  KEY idx_audio_estado (estado),
+  KEY idx_audio_categoria (categoria_id),
+  KEY idx_audio_ubicacion (ubicacion_id),
+  CONSTRAINT fk_audio_categoria FOREIGN KEY (categoria_id) REFERENCES categorias(id),
+  CONSTRAINT fk_audio_ubicacion FOREIGN KEY (ubicacion_id) REFERENCES ubicaciones(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE insumos (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   categoria_id INT UNSIGNED NOT NULL,
@@ -91,6 +114,18 @@ CREATE TABLE movimientos_equipo (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   KEY idx_mov_equipo_equipo (equipo_id),
   CONSTRAINT fk_mov_equipo FOREIGN KEY (equipo_id) REFERENCES equipos(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE movimientos_audio (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  audio_id INT UNSIGNED NOT NULL,
+  tipo ENUM('alta', 'asignacion', 'devolucion', 'reparacion', 'baja', 'cambio') NOT NULL,
+  detalle VARCHAR(255) NULL,
+  fecha DATE NULL,
+  motivo ENUM('cambio', 'mal_estado') NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_mov_audio_audio (audio_id),
+  CONSTRAINT fk_mov_audio FOREIGN KEY (audio_id) REFERENCES audio(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE movimientos_insumo (
@@ -121,7 +156,15 @@ INSERT INTO categorias (nombre, tipo, codigo_prefijo) VALUES
   ('Cable', 'insumo', NULL),
   ('Mouse', 'insumo', NULL),
   ('Teclado', 'insumo', NULL),
-  ('Adaptador', 'insumo', NULL);
+  ('Adaptador', 'insumo', NULL),
+  ('Micrófono', 'audio', 'MIC'),
+  ('Cable XLR', 'audio', 'CX'),
+  ('Cable jack', 'audio', 'CJ'),
+  ('Caja directa', 'audio', 'DI'),
+  ('Mixer', 'audio', 'MX'),
+  ('Auriculares', 'audio', 'AU'),
+  ('Interfaz de audio', 'audio', 'IA'),
+  ('Otro', 'audio', 'OT');
 
 INSERT INTO ubicaciones (nombre) VALUES
   ('Depósito'),
@@ -157,3 +200,14 @@ INSERT INTO movimientos_insumo (insumo_id, tipo, cantidad, detalle) VALUES
   (3, 'entrada', 15, 'Stock inicial'),
   (4, 'entrada', 4, 'Stock inicial'),
   (5, 'entrada', 8, 'Stock inicial');
+
+-- IDs de categorías audio: 11 Micrófono, 12 Cable XLR, 14 Caja directa (tras semillas IT+insumo)
+INSERT INTO audio (categoria_id, ubicacion_id, codigo, marca, modelo, numero_serie, estado, asignado_a, notas) VALUES
+  (11, 1, 'MIC-001', 'Shure', 'SM58', 'SN-MIC-001', 'disponible', NULL, 'Micrófono dinámico'),
+  (12, 1, 'CX-001', 'Generic', 'XLR 5m', NULL, 'disponible', NULL, NULL),
+  (14, 3, 'DI-001', 'Behringer', 'DI100', 'SN-DI-001', 'disponible', NULL, 'Caja directa activa');
+
+INSERT INTO movimientos_audio (audio_id, tipo, detalle) VALUES
+  (1, 'alta', 'Ingreso inicial'),
+  (2, 'alta', 'Ingreso inicial'),
+  (3, 'alta', 'Ingreso inicial');

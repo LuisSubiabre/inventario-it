@@ -25,6 +25,7 @@ $flash = flash_get();
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item"><a class="nav-link <?= nav_active('/') ?>" href="/">Inicio</a></li>
                     <li class="nav-item"><a class="nav-link <?= nav_active('/equipos') ?>" href="/equipos">Equipos</a></li>
+                    <li class="nav-item"><a class="nav-link <?= nav_active('/audio') ?>" href="/audio">Audio</a></li>
                     <li class="nav-item"><a class="nav-link <?= nav_active('/insumos') ?>" href="/insumos">Insumos</a></li>
                     <li class="nav-item"><a class="nav-link <?= nav_active('/categorias') ?>" href="/categorias">Categorías</a></li>
                     <li class="nav-item"><a class="nav-link <?= nav_active('/ubicaciones') ?>" href="/ubicaciones">Ubicaciones</a></li>
@@ -58,7 +59,7 @@ $flash = flash_get();
 
     <footer class="border-top py-3 mt-auto">
         <div class="container text-center text-muted small">
-            Inventario de equipo informático
+            Inventario IT y audio
         </div>
     </footer>
 
@@ -81,7 +82,7 @@ $flash = flash_get();
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="/public/js/app.js"></script>
+    <script src="/public/js/app.js?v=2"></script>
     <script src="/public/js/labels.js"></script>
 </body>
 </html>

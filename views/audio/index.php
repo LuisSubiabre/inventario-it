@@ -1,0 +1,150 @@
+<?php
+/** @var array $items */
+/** @var array $categorias */
+/** @var array $ubicaciones */
+/** @var array $filters */
+$exportQuery = http_build_query(array_filter([
+    'q' => $filters['q'] ?? '',
+    'categoria_id' => $filters['categoria_id'] ?? '',
+    'estado' => $filters['estado'] ?? '',
+    'ubicacion_id' => $filters['ubicacion_id'] ?? '',
+], static fn ($v) => $v !== null && $v !== ''));
+$exportBase = '/export/audio' . ($exportQuery !== '' ? '?' . $exportQuery : '');
+?>
+<div class="page-header">
+    <div>
+        <h1 class="h3 mb-1">Audio</h1>
+        <p class="text-muted mb-0">Inventario de micrófonos, cables, cajas directas y más.</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <?php if (can('exportar.pdf')): ?>
+            <a class="btn btn-outline-dark" href="<?= e($exportBase) ?>">Exportar todos</a>
+            <button
+                type="button"
+                class="btn btn-dark"
+                id="btnExportSelected"
+                data-export-url="/export/audio"
+                disabled
+            >Exportar seleccionados</button>
+        <?php endif; ?>
+        <?php if (can('audio.crear')): ?>
+            <a class="btn btn-primary" href="/audio/crear">Nuevo ítem</a>
+        <?php endif; ?>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label" for="q">Buscar</label>
+                <input class="form-control" type="text" id="q" name="q" value="<?= e($filters['q']) ?>" placeholder="Código, marca, serie...">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="categoria_id">Categoría</label>
+                <select class="form-select" id="categoria_id" name="categoria_id">
+                    <option value="">Todas</option>
+                    <?php foreach ($categorias as $cat): ?>
+                        <option value="<?= (int) $cat['id'] ?>" <?= (int) $filters['categoria_id'] === (int) $cat['id'] ? 'selected' : '' ?>>
+                            <?= e($cat['nombre']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="estado">Estado</label>
+                <select class="form-select" id="estado" name="estado">
+                    <option value="">Todos</option>
+                    <?php foreach (['disponible', 'asignado', 'reparacion', 'baja'] as $estado): ?>
+                        <option value="<?= $estado ?>" <?= $filters['estado'] === $estado ? 'selected' : '' ?>>
+                            <?= e(estado_label($estado)) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="ubicacion_id">Ubicación</label>
+                <select class="form-select" id="ubicacion_id" name="ubicacion_id">
+                    <option value="">Todas</option>
+                    <?php foreach ($ubicaciones as $ubi): ?>
+                        <option value="<?= (int) $ubi['id'] ?>" <?= (int) $filters['ubicacion_id'] === (int) $ubi['id'] ? 'selected' : '' ?>>
+                            <?= e($ubi['nombre']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary" type="submit">Filtrar</button>
+                    <a class="btn btn-outline-secondary" href="/audio">Limpiar</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <?php if (can('exportar.pdf') && $items): ?>
+        <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" id="selectAllExport">
+                <label class="form-check-label" for="selectAllExport">Seleccionar todos</label>
+            </div>
+            <span class="text-muted small" id="exportSelectedCount">0 seleccionados</span>
+        </div>
+    <?php endif; ?>
+    <div class="card-body">
+        <?php if (!$items): ?>
+            <p class="text-muted mb-0">No hay ítems con esos filtros.</p>
+        <?php else: ?>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <?php if (can('exportar.pdf')): ?>
+                                <th style="width:48px"></th>
+                            <?php endif; ?>
+                            <th>Código</th>
+                            <th>Categoría</th>
+                            <th>Ítem</th>
+                            <th>Serie</th>
+                            <th>Estado</th>
+                            <th>Asignado a</th>
+                            <th>Ubicación</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($items as $item): ?>
+                            <tr>
+                                <?php if (can('exportar.pdf')): ?>
+                                    <td>
+                                        <input class="form-check-input export-check" type="checkbox" value="<?= (int) $item['id'] ?>">
+                                    </td>
+                                <?php endif; ?>
+                                <td><a href="/audio/ver?id=<?= (int) $item['id'] ?>"><?= e($item['codigo']) ?></a></td>
+                                <td><?= e($item['categoria']) ?></td>
+                                <td><?= e(trim(($item['marca'] ?? '') . ' ' . ($item['modelo'] ?? '')) ?: '—') ?></td>
+                                <td><?= e($item['numero_serie'] ?? '—') ?></td>
+                                <td><span class="badge <?= estado_badge_class($item['estado']) ?>"><?= e(estado_label($item['estado'])) ?></span></td>
+                                <td><?= e($item['asignado_a'] ?? '—') ?></td>
+                                <td><?= e($item['ubicacion'] ?? '—') ?></td>
+                                <td>
+                                    <div class="d-flex gap-1 flex-wrap">
+                                        <a class="btn btn-sm btn-outline-primary" href="/audio/ver?id=<?= (int) $item['id'] ?>">Ver</a>
+                                        <?php if (can('audio.devolver') && $item['estado'] === 'asignado'): ?>
+                                            <a class="btn btn-sm btn-outline-warning" href="/audio/devolver?id=<?= (int) $item['id'] ?>">Devolver</a>
+                                        <?php endif; ?>
+                                        <?php if (can('audio.editar')): ?>
+                                            <a class="btn btn-sm btn-outline-secondary" href="/audio/editar?id=<?= (int) $item['id'] ?>">Editar</a>
+                                        <?php endif; ?>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </div>
+</div>
