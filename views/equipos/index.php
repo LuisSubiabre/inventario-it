@@ -91,7 +91,15 @@
                                 <td><span class="badge <?= estado_badge_class($item['estado']) ?>"><?= e(estado_label($item['estado'])) ?></span></td>
                                 <td><?= e($item['asignado_a'] ?? '—') ?></td>
                                 <td><?= e($item['ubicacion'] ?? '—') ?></td>
-                                <td><a class="btn btn-sm btn-outline-primary" href="/equipos/editar?id=<?= (int) $item['id'] ?>">Editar</a></td>
+                                <td>
+                                    <div class="d-flex gap-1 flex-wrap">
+                                        <a class="btn btn-sm btn-outline-primary" href="/equipos/ver?id=<?= (int) $item['id'] ?>">Ver</a>
+                                        <?php if ($item['estado'] === 'asignado'): ?>
+                                            <a class="btn btn-sm btn-outline-warning" href="/equipos/devolver?id=<?= (int) $item['id'] ?>">Devolver</a>
+                                        <?php endif; ?>
+                                        <a class="btn btn-sm btn-outline-secondary" href="/equipos/editar?id=<?= (int) $item['id'] ?>">Editar</a>
+                                    </div>
+                                </td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

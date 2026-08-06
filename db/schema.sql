@@ -83,6 +83,8 @@ CREATE TABLE movimientos_equipo (
   equipo_id INT UNSIGNED NOT NULL,
   tipo ENUM('alta', 'asignacion', 'devolucion', 'reparacion', 'baja', 'cambio') NOT NULL,
   detalle VARCHAR(255) NULL,
+  fecha DATE NULL,
+  motivo ENUM('cambio', 'mal_estado') NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   KEY idx_mov_equipo_equipo (equipo_id),
   CONSTRAINT fk_mov_equipo FOREIGN KEY (equipo_id) REFERENCES equipos(id) ON DELETE CASCADE

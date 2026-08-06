@@ -23,7 +23,9 @@ if (!$equipo) {
 }
 
 $movStmt = $pdo->prepare(
-    'SELECT * FROM movimientos_equipo WHERE equipo_id = ? ORDER BY created_at DESC'
+    'SELECT * FROM movimientos_equipo
+     WHERE equipo_id = ?
+     ORDER BY COALESCE(fecha, DATE(created_at)) DESC, created_at DESC'
 );
 $movStmt->execute([$id]);
 $movimientos = $movStmt->fetchAll();

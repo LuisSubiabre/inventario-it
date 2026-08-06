@@ -7,7 +7,10 @@
         <h1 class="h3 mb-1"><?= e($equipo['codigo']) ?></h1>
         <p class="text-muted mb-0"><?= e(trim(($equipo['marca'] ?? '') . ' ' . ($equipo['modelo'] ?? '')) ?: 'Detalle del equipo') ?></p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex gap-2 flex-wrap">
+        <?php if ($equipo['estado'] === 'asignado'): ?>
+            <a class="btn btn-warning" href="/equipos/devolver?id=<?= (int) $equipo['id'] ?>">Registrar devolución</a>
+        <?php endif; ?>
         <a class="btn btn-primary" href="/equipos/editar?id=<?= (int) $equipo['id'] ?>">Editar</a>
         <a class="btn btn-outline-secondary" href="/equipos">Volver</a>
     </div>
@@ -55,14 +58,32 @@
                         <tr>
                             <th>Fecha</th>
                             <th>Tipo</th>
+                            <th>Motivo</th>
                             <th>Detalle</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach ($movimientos as $mov): ?>
                             <tr>
-                                <td><?= e(date('d/m/Y H:i', strtotime($mov['created_at']))) ?></td>
-                                <td><?= e($mov['tipo']) ?></td>
+                                <td>
+                                    <?php if (!empty($mov['fecha'])): ?>
+                                        <?= e(format_date($mov['fecha'])) ?>
+                                    <?php else: ?>
+                                        <?= e(date('d/m/Y H:i', strtotime($mov['created_at']))) ?>
+                                    <?php endif; ?>
+                                </td>
+                                <td>
+                                    <span class="badge <?= $mov['tipo'] === 'devolucion' ? 'text-bg-warning' : 'text-bg-secondary' ?>">
+                                        <?= e(movimiento_tipo_label($mov['tipo'])) ?>
+                                    </span>
+                                </td>
+                                <td>
+                                    <?php if (!empty($mov['motivo'])): ?>
+                                        <?= e(motivo_devolucion_label($mov['motivo'])) ?>
+                                    <?php else: ?>
+                                        —
+                                    <?php endif; ?>
+                                </td>
                                 <td><?= e($mov['detalle'] ?? '') ?></td>
                             </tr>
                         <?php endforeach; ?>

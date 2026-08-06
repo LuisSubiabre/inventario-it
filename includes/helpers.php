@@ -79,6 +79,38 @@ function estado_label(string $estado): string
     };
 }
 
+function movimiento_tipo_label(string $tipo): string
+{
+    return match ($tipo) {
+        'alta' => 'Alta',
+        'asignacion' => 'Asignación',
+        'devolucion' => 'Devolución',
+        'reparacion' => 'Reparación',
+        'baja' => 'Baja',
+        'cambio' => 'Cambio',
+        default => $tipo,
+    };
+}
+
+function motivo_devolucion_label(string $motivo): string
+{
+    return match ($motivo) {
+        'cambio' => 'Cambio de equipo',
+        'mal_estado' => 'Mal estado',
+        default => $motivo,
+    };
+}
+
+function format_date(?string $date): string
+{
+    if (!$date) {
+        return '—';
+    }
+
+    $ts = strtotime($date);
+    return $ts ? date('d/m/Y', $ts) : $date;
+}
+
 function post_string(string $key, string $default = ''): string
 {
     return trim((string) ($_POST[$key] ?? $default));
