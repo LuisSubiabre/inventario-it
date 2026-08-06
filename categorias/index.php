@@ -14,6 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'create') {
         $nombre = post_string('nombre');
         $tipo = post_string('tipo');
+        $prefijo = normalizar_prefijo(post_string('codigo_prefijo'));
 
         if ($nombre === '') {
             $errors[] = 'El nombre es obligatorio.';
@@ -21,11 +22,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!in_array($tipo, ['equipo', 'insumo'], true)) {
             $errors[] = 'Tipo inválido.';
         }
+        if ($tipo === 'equipo' && $prefijo === '') {
+            $prefijo = prefijo_desde_nombre($nombre);
+        }
+        if ($tipo === 'insumo') {
+            $prefijo = '';
+        }
 
         if (!$errors) {
             try {
-                $stmt = $pdo->prepare('INSERT INTO categorias (nombre, tipo) VALUES (?, ?)');
-                $stmt->execute([$nombre, $tipo]);
+                $stmt = $pdo->prepare('INSERT INTO categorias (nombre, tipo, codigo_prefijo) VALUES (?, ?, ?)');
+                $stmt->execute([$nombre, $tipo, $prefijo !== '' ? $prefijo : null]);
                 flash_set('success', 'Categoría creada.');
                 redirect('/categorias');
             } catch (PDOException $e) {
@@ -38,13 +45,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = post_int('id', 0);
         $nombre = post_string('nombre');
         $tipo = post_string('tipo');
+        $prefijo = normalizar_prefijo(post_string('codigo_prefijo'));
 
         if ($nombre === '' || !in_array($tipo, ['equipo', 'insumo'], true)) {
             $errors[] = 'Datos inválidos para actualizar.';
         } else {
+            if ($tipo === 'equipo' && $prefijo === '') {
+                $prefijo = prefijo_desde_nombre($nombre);
+            }
+            if ($tipo === 'insumo') {
+                $prefijo = '';
+            }
+
             try {
-                $stmt = $pdo->prepare('UPDATE categorias SET nombre = ?, tipo = ? WHERE id = ?');
-                $stmt->execute([$nombre, $tipo, $id]);
+                $stmt = $pdo->prepare('UPDATE categorias SET nombre = ?, tipo = ?, codigo_prefijo = ? WHERE id = ?');
+                $stmt->execute([$nombre, $tipo, $prefijo !== '' ? $prefijo : null, $id]);
                 flash_set('success', 'Categoría actualizada.');
                 redirect('/categorias');
             } catch (PDOException $e) {

@@ -32,6 +32,7 @@ CREATE TABLE categorias (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(100) NOT NULL,
   tipo ENUM('equipo', 'insumo') NOT NULL,
+  codigo_prefijo VARCHAR(10) NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_categorias_nombre_tipo (nombre, tipo)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -110,17 +111,17 @@ INSERT INTO usuarios (nombre, usuario, password_hash, rol, permisos) VALUES
   ('Administrador', 'admin', '$2y$10$4GxcpCLbunvKlVXNJNHWgOGuN8CcFLHox2fGN0xEFMAXT5.7JlsXO', 'admin', NULL),
   ('Usuario consulta', 'visor', '$2y$10$HJXWnd4E4sUurfylnzkAj.dZCTsRsK/rvjBl9r46w49iKKbnN4cTa', 'usuario', JSON_ARRAY('exportar.pdf'));
 
-INSERT INTO categorias (nombre, tipo) VALUES
-  ('Notebook', 'equipo'),
-  ('Proyector', 'equipo'),
-  ('Impresora', 'equipo'),
-  ('Monitor', 'equipo'),
-  ('Desktop', 'equipo'),
-  ('Toner', 'insumo'),
-  ('Cable', 'insumo'),
-  ('Mouse', 'insumo'),
-  ('Teclado', 'insumo'),
-  ('Adaptador', 'insumo');
+INSERT INTO categorias (nombre, tipo, codigo_prefijo) VALUES
+  ('Notebook', 'equipo', 'NB'),
+  ('Proyector', 'equipo', 'PR'),
+  ('Impresora', 'equipo', 'IM'),
+  ('Monitor', 'equipo', 'MN'),
+  ('Desktop', 'equipo', 'DT'),
+  ('Toner', 'insumo', NULL),
+  ('Cable', 'insumo', NULL),
+  ('Mouse', 'insumo', NULL),
+  ('Teclado', 'insumo', NULL),
+  ('Adaptador', 'insumo', NULL);
 
 INSERT INTO ubicaciones (nombre) VALUES
   ('Depósito'),

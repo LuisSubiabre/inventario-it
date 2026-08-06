@@ -8,7 +8,7 @@ $insumosCats = array_values(array_filter($categorias, static fn ($c) => $c['tipo
 <div class="page-header">
     <div>
         <h1 class="h3 mb-1">Categorías</h1>
-        <p class="text-muted mb-0">Clasificación de equipos e insumos.</p>
+        <p class="text-muted mb-0">Clasificación de equipos e insumos. El prefijo define códigos como NB-001.</p>
     </div>
 </div>
 
@@ -38,6 +38,11 @@ $insumosCats = array_values(array_filter($categorias, static fn ($c) => $c['tipo
                                 <option value="equipo">Equipo</option>
                                 <option value="insumo">Insumo</option>
                             </select>
+                        </div>
+                        <div class="mb-3" id="prefijoCreateBox">
+                            <label class="form-label" for="codigo_prefijo">Prefijo de código</label>
+                            <input class="form-control text-uppercase" type="text" id="codigo_prefijo" name="codigo_prefijo" maxlength="5" placeholder="Ej: MN">
+                            <div class="form-text">Para equipos. Si lo dejas vacío, se genera desde el nombre.</div>
                         </div>
                         <button class="btn btn-primary w-100" type="submit">Agregar categoría</button>
                     </form>
@@ -72,7 +77,14 @@ $insumosCats = array_values(array_filter($categorias, static fn ($c) => $c['tipo
                             <div class="catalog-item">
                                 <div class="catalog-item-main">
                                     <div class="fw-medium"><?= e($cat['nombre']) ?></div>
-                                    <span class="badge <?= $grupo['badge'] ?>"><?= e(ucfirst($cat['tipo'])) ?></span>
+                                    <div class="d-flex gap-1 flex-wrap mt-1">
+                                        <span class="badge <?= $grupo['badge'] ?>"><?= e(ucfirst($cat['tipo'])) ?></span>
+                                        <?php if ($cat['tipo'] === 'equipo'): ?>
+                                            <span class="badge text-bg-light text-dark border">
+                                                Prefijo <?= e($cat['codigo_prefijo'] ?: prefijo_desde_nombre($cat['nombre'])) ?>
+                                            </span>
+                                        <?php endif; ?>
+                                    </div>
                                 </div>
                                 <?php if (can('categorias.gestionar')): ?>
                                     <div class="catalog-item-actions">
@@ -116,12 +128,16 @@ $insumosCats = array_values(array_filter($categorias, static fn ($c) => $c['tipo
                                                             <label class="form-label" for="nombre<?= (int) $cat['id'] ?>">Nombre</label>
                                                             <input class="form-control" type="text" id="nombre<?= (int) $cat['id'] ?>" name="nombre" value="<?= e($cat['nombre']) ?>" required>
                                                         </div>
-                                                        <div class="mb-0">
+                                                        <div class="mb-3">
                                                             <label class="form-label" for="tipo<?= (int) $cat['id'] ?>">Tipo</label>
-                                                            <select class="form-select" id="tipo<?= (int) $cat['id'] ?>" name="tipo" required>
+                                                            <select class="form-select tipo-edit" id="tipo<?= (int) $cat['id'] ?>" name="tipo" required data-prefijo-box="prefijoBox<?= (int) $cat['id'] ?>">
                                                                 <option value="equipo" <?= $cat['tipo'] === 'equipo' ? 'selected' : '' ?>>Equipo</option>
                                                                 <option value="insumo" <?= $cat['tipo'] === 'insumo' ? 'selected' : '' ?>>Insumo</option>
                                                             </select>
+                                                        </div>
+                                                        <div class="mb-0" id="prefijoBox<?= (int) $cat['id'] ?>" style="<?= $cat['tipo'] === 'insumo' ? 'display:none' : '' ?>">
+                                                            <label class="form-label" for="codigo_prefijo<?= (int) $cat['id'] ?>">Prefijo de código</label>
+                                                            <input class="form-control text-uppercase" type="text" id="codigo_prefijo<?= (int) $cat['id'] ?>" name="codigo_prefijo" maxlength="5" value="<?= e((string) ($cat['codigo_prefijo'] ?? '')) ?>">
                                                         </div>
                                                     </div>
                                                     <div class="modal-footer">
@@ -141,3 +157,23 @@ $insumosCats = array_values(array_filter($categorias, static fn ($c) => $c['tipo
         <?php endif; ?>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const tipoCreate = document.getElementById('tipo');
+  const prefijoCreateBox = document.getElementById('prefijoCreateBox');
+  const syncCreate = () => {
+    if (!tipoCreate || !prefijoCreateBox) return;
+    prefijoCreateBox.style.display = tipoCreate.value === 'equipo' ? '' : 'none';
+  };
+  tipoCreate?.addEventListener('change', syncCreate);
+  syncCreate();
+
+  document.querySelectorAll('.tipo-edit').forEach((el) => {
+    el.addEventListener('change', () => {
+      const box = document.getElementById(el.dataset.prefijoBox);
+      if (box) box.style.display = el.value === 'equipo' ? '' : 'none';
+    });
+  });
+});
+</script>

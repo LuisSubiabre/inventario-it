@@ -111,6 +111,78 @@ function format_date(?string $date): string
     return $ts ? date('d/m/Y', $ts) : $date;
 }
 
+function normalizar_prefijo(string $valor): string
+{
+    $map = [
+        'á' => 'a', 'à' => 'a', 'ä' => 'a', 'â' => 'a',
+        'é' => 'e', 'è' => 'e', 'ë' => 'e', 'ê' => 'e',
+        'í' => 'i', 'ì' => 'i', 'ï' => 'i', 'î' => 'i',
+        'ó' => 'o', 'ò' => 'o', 'ö' => 'o', 'ô' => 'o',
+        'ú' => 'u', 'ù' => 'u', 'ü' => 'u', 'û' => 'u',
+        'ñ' => 'n', 'Á' => 'A', 'É' => 'E', 'Í' => 'I', 'Ó' => 'O', 'Ú' => 'U', 'Ñ' => 'N',
+    ];
+    $valor = strtr($valor, $map);
+    $valor = preg_replace('/[^A-Za-z0-9]/', '', $valor) ?? '';
+    $valor = strtoupper($valor);
+
+    return substr($valor, 0, 5);
+}
+
+function prefijo_desde_nombre(string $nombre): string
+{
+    $prefijo = normalizar_prefijo($nombre);
+    if ($prefijo === '') {
+        return 'EQ';
+    }
+
+    return substr($prefijo, 0, max(2, min(3, strlen($prefijo))));
+}
+
+function categoria_prefijo(?string $prefijo, string $nombre): string
+{
+    $prefijo = normalizar_prefijo((string) $prefijo);
+    if ($prefijo !== '') {
+        return $prefijo;
+    }
+
+    return prefijo_desde_nombre($nombre);
+}
+
+/**
+ * Genera el siguiente código de inventario con formato PREFIJO-001.
+ * Debe llamarse dentro de una transacción.
+ */
+function siguiente_codigo_equipo(PDO $pdo, int $categoriaId): string
+{
+    $stmt = $pdo->prepare('SELECT nombre, codigo_prefijo FROM categorias WHERE id = ? FOR UPDATE');
+    $stmt->execute([$categoriaId]);
+    $categoria = $stmt->fetch();
+
+    if (!$categoria) {
+        throw new RuntimeException('Categoría no encontrada.');
+    }
+
+    $prefijo = categoria_prefijo($categoria['codigo_prefijo'] ?? null, (string) $categoria['nombre']);
+    $like = $prefijo . '-%';
+
+    $maxStmt = $pdo->prepare(
+        "SELECT codigo FROM equipos
+         WHERE codigo LIKE ?
+         ORDER BY CAST(SUBSTRING_INDEX(codigo, '-', -1) AS UNSIGNED) DESC
+         LIMIT 1
+         FOR UPDATE"
+    );
+    $maxStmt->execute([$like]);
+    $ultimo = $maxStmt->fetchColumn();
+
+    $siguiente = 1;
+    if (is_string($ultimo) && preg_match('/-(\d+)$/', $ultimo, $m)) {
+        $siguiente = ((int) $m[1]) + 1;
+    }
+
+    return sprintf('%s-%03d', $prefijo, $siguiente);
+}
+
 function post_string(string $key, string $default = ''): string
 {
     return trim((string) ($_POST[$key] ?? $default));

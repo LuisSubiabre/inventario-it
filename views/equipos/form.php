@@ -5,6 +5,8 @@
 /** @var array $errors */
 /** @var string $action */
 /** @var bool $isEdit */
+/** @var array $proximosCodigos */
+$proximosCodigos = $proximosCodigos ?? [];
 ?>
 <div class="page-header">
     <div>
@@ -27,16 +29,30 @@
         <form method="post" action="<?= e($action) ?>">
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label" for="codigo">Código *</label>
-                    <input class="form-control" type="text" id="codigo" name="codigo" required value="<?= e((string) $equipo['codigo']) ?>">
+                    <label class="form-label" for="codigo">Código de inventario</label>
+                    <?php if ($isEdit): ?>
+                        <input class="form-control" type="text" id="codigo" name="codigo" required value="<?= e((string) $equipo['codigo']) ?>">
+                        <div class="form-text">Puedes ajustarlo si es necesario; se recomienda mantener el formato PREFIJO-001.</div>
+                    <?php else: ?>
+                        <input class="form-control" type="text" id="codigoPreview" value="Selecciona una categoría" readonly>
+                        <input type="hidden" name="codigo" value="">
+                        <div class="form-text">Se genera automáticamente según la categoría (ejemplo: NB-003).</div>
+                    <?php endif; ?>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="categoria_id">Categoría *</label>
                     <select class="form-select" id="categoria_id" name="categoria_id" required>
                         <option value="">Seleccionar...</option>
                         <?php foreach ($categorias as $cat): ?>
-                            <option value="<?= (int) $cat['id'] ?>" <?= (int) $equipo['categoria_id'] === (int) $cat['id'] ? 'selected' : '' ?>>
+                            <option
+                                value="<?= (int) $cat['id'] ?>"
+                                <?= (int) $equipo['categoria_id'] === (int) $cat['id'] ? 'selected' : '' ?>
+                                data-proximo="<?= e($proximosCodigos[(int) $cat['id']] ?? '') ?>"
+                            >
                                 <?= e($cat['nombre']) ?>
+                                <?php if (!empty($cat['codigo_prefijo'])): ?>
+                                    (<?= e($cat['codigo_prefijo']) ?>)
+                                <?php endif; ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -90,3 +106,22 @@
         </form>
     </div>
 </div>
+
+<?php if (!$isEdit): ?>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const select = document.getElementById('categoria_id');
+  const preview = document.getElementById('codigoPreview');
+  if (!select || !preview) return;
+
+  const sync = () => {
+    const option = select.options[select.selectedIndex];
+    const proximo = option?.dataset?.proximo || '';
+    preview.value = proximo || (select.value ? 'Se generará al guardar' : 'Selecciona una categoría');
+  };
+
+  select.addEventListener('change', sync);
+  sync();
+});
+</script>
+<?php endif; ?>
