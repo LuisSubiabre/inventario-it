@@ -16,13 +16,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = (string) ($_POST['password'] ?? '');
 
     if ($usuario === '' || $password === '') {
-        $errors[] = 'Completá usuario y contraseña.';
+        $errors[] = 'Completa usuario y contraseña.';
     } elseif (!attempt_login($usuario, $password)) {
         $errors[] = 'Usuario o contraseña incorrectos.';
     } else {
         $redirect = $_SESSION['redirect_after_login'] ?? '/';
         unset($_SESSION['redirect_after_login']);
-        flash_set('success', 'Bienvenido/a.');
+        flash_set('success', 'Bienvenido.');
         redirect($redirect);
     }
 }

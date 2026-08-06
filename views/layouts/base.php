@@ -11,31 +11,37 @@ $flash = flash_get();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($title) ?> · <?= e($appName) ?></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/public/css/app.css">
 </head>
-<body>
-    <header class="topbar">
-        <div class="container topbar-inner">
-            <a class="brand" href="/"><?= e($appName) ?></a>
-            <nav class="nav">
-                <a class="<?= nav_active('/') ?>" href="/">Inicio</a>
-                <a class="<?= nav_active('/equipos') ?>" href="/equipos">Equipos</a>
-                <a class="<?= nav_active('/insumos') ?>" href="/insumos">Insumos</a>
-                <a class="<?= nav_active('/categorias') ?>" href="/categorias">Categorías</a>
-                <a class="<?= nav_active('/ubicaciones') ?>" href="/ubicaciones">Ubicaciones</a>
-            </nav>
-            <?php if ($currentUser): ?>
-                <div class="user-menu">
-                    <span class="user-name"><?= e($currentUser['nombre']) ?></span>
-                    <a class="btn btn-sm btn-secondary" href="/logout">Salir</a>
-                </div>
-            <?php endif; ?>
+<body class="bg-light d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand fw-semibold" href="/"><?= e($appName) ?></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link <?= nav_active('/') ?>" href="/">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link <?= nav_active('/equipos') ?>" href="/equipos">Equipos</a></li>
+                    <li class="nav-item"><a class="nav-link <?= nav_active('/insumos') ?>" href="/insumos">Insumos</a></li>
+                    <li class="nav-item"><a class="nav-link <?= nav_active('/categorias') ?>" href="/categorias">Categorías</a></li>
+                    <li class="nav-item"><a class="nav-link <?= nav_active('/ubicaciones') ?>" href="/ubicaciones">Ubicaciones</a></li>
+                </ul>
+                <?php if ($currentUser): ?>
+                    <div class="d-flex align-items-center gap-2 text-white-50">
+                        <span class="small text-white"><?= e($currentUser['nombre']) ?></span>
+                        <a class="btn btn-outline-light btn-sm" href="/logout">Salir</a>
+                    </div>
+                <?php endif; ?>
+            </div>
         </div>
-    </header>
+    </nav>
 
-    <main class="container">
+    <main class="container py-4 flex-grow-1">
         <?php if ($flash): ?>
-            <div class="alert alert-<?= e($flash['type']) ?>">
+            <div class="alert alert-<?= flash_bootstrap_class($flash['type']) ?>" role="alert">
                 <?= e($flash['message']) ?>
             </div>
         <?php endif; ?>
@@ -43,8 +49,31 @@ $flash = flash_get();
         <?= $content ?>
     </main>
 
-    <footer class="footer">
-        <div class="container">Inventario de equipo informático</div>
+    <footer class="border-top py-3 mt-auto">
+        <div class="container text-center text-muted small">
+            Inventario de equipo informático
+        </div>
     </footer>
+
+    <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h2 class="modal-title fs-5" id="confirmDeleteTitle">Confirmar eliminación</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0" id="confirmDeleteMessage">¿Seguro que deseas eliminar este registro?</p>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Eliminar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/public/js/app.js"></script>
 </body>
 </html>

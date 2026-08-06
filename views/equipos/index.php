@@ -6,93 +6,97 @@
 ?>
 <div class="page-header">
     <div>
-        <h1>Equipos</h1>
-        <p>Inventario de notebooks, proyectores, impresoras y más.</p>
+        <h1 class="h3 mb-1">Equipos</h1>
+        <p class="text-muted mb-0">Inventario de notebooks, proyectores, impresoras y más.</p>
     </div>
-    <a class="btn" href="/equipos/crear">Nuevo equipo</a>
+    <a class="btn btn-primary" href="/equipos/crear">Nuevo equipo</a>
 </div>
 
-<div class="panel">
-    <form method="get" class="filters">
-        <div>
-            <label for="q">Buscar</label>
-            <input type="text" id="q" name="q" value="<?= e($filters['q']) ?>" placeholder="Código, marca, serie...">
-        </div>
-        <div>
-            <label for="categoria_id">Categoría</label>
-            <select id="categoria_id" name="categoria_id">
-                <option value="">Todas</option>
-                <?php foreach ($categorias as $cat): ?>
-                    <option value="<?= (int) $cat['id'] ?>" <?= (int) $filters['categoria_id'] === (int) $cat['id'] ? 'selected' : '' ?>>
-                        <?= e($cat['nombre']) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <div>
-            <label for="estado">Estado</label>
-            <select id="estado" name="estado">
-                <option value="">Todos</option>
-                <?php foreach (['disponible', 'asignado', 'reparacion', 'baja'] as $estado): ?>
-                    <option value="<?= $estado ?>" <?= $filters['estado'] === $estado ? 'selected' : '' ?>>
-                        <?= e(estado_label($estado)) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <div>
-            <label for="ubicacion_id">Ubicación</label>
-            <select id="ubicacion_id" name="ubicacion_id">
-                <option value="">Todas</option>
-                <?php foreach ($ubicaciones as $ubi): ?>
-                    <option value="<?= (int) $ubi['id'] ?>" <?= (int) $filters['ubicacion_id'] === (int) $ubi['id'] ? 'selected' : '' ?>>
-                        <?= e($ubi['nombre']) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <div class="form-actions" style="align-self:end">
-            <button class="btn" type="submit">Filtrar</button>
-            <a class="btn btn-secondary" href="/equipos">Limpiar</a>
-        </div>
-    </form>
-</div>
-
-<div class="panel">
-    <?php if (!$equipos): ?>
-        <p class="empty">No hay equipos con esos filtros.</p>
-    <?php else: ?>
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Código</th>
-                        <th>Categoría</th>
-                        <th>Equipo</th>
-                        <th>Serie</th>
-                        <th>Estado</th>
-                        <th>Asignado a</th>
-                        <th>Ubicación</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($equipos as $item): ?>
-                        <tr>
-                            <td><a href="/equipos/ver?id=<?= (int) $item['id'] ?>"><?= e($item['codigo']) ?></a></td>
-                            <td><?= e($item['categoria']) ?></td>
-                            <td><?= e(trim(($item['marca'] ?? '') . ' ' . ($item['modelo'] ?? '')) ?: '—') ?></td>
-                            <td><?= e($item['numero_serie'] ?? '—') ?></td>
-                            <td><span class="badge badge-<?= e($item['estado']) ?>"><?= e(estado_label($item['estado'])) ?></span></td>
-                            <td><?= e($item['asignado_a'] ?? '—') ?></td>
-                            <td><?= e($item['ubicacion'] ?? '—') ?></td>
-                            <td class="actions">
-                                <a class="btn btn-sm" href="/equipos/editar?id=<?= (int) $item['id'] ?>">Editar</a>
-                            </td>
-                        </tr>
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label" for="q">Buscar</label>
+                <input class="form-control" type="text" id="q" name="q" value="<?= e($filters['q']) ?>" placeholder="Código, marca, serie...">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="categoria_id">Categoría</label>
+                <select class="form-select" id="categoria_id" name="categoria_id">
+                    <option value="">Todas</option>
+                    <?php foreach ($categorias as $cat): ?>
+                        <option value="<?= (int) $cat['id'] ?>" <?= (int) $filters['categoria_id'] === (int) $cat['id'] ? 'selected' : '' ?>>
+                            <?= e($cat['nombre']) ?>
+                        </option>
                     <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-    <?php endif; ?>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="estado">Estado</label>
+                <select class="form-select" id="estado" name="estado">
+                    <option value="">Todos</option>
+                    <?php foreach (['disponible', 'asignado', 'reparacion', 'baja'] as $estado): ?>
+                        <option value="<?= $estado ?>" <?= $filters['estado'] === $estado ? 'selected' : '' ?>>
+                            <?= e(estado_label($estado)) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="ubicacion_id">Ubicación</label>
+                <select class="form-select" id="ubicacion_id" name="ubicacion_id">
+                    <option value="">Todas</option>
+                    <?php foreach ($ubicaciones as $ubi): ?>
+                        <option value="<?= (int) $ubi['id'] ?>" <?= (int) $filters['ubicacion_id'] === (int) $ubi['id'] ? 'selected' : '' ?>>
+                            <?= e($ubi['nombre']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary" type="submit">Filtrar</button>
+                    <a class="btn btn-outline-secondary" href="/equipos">Limpiar</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <?php if (!$equipos): ?>
+            <p class="text-muted mb-0">No hay equipos con esos filtros.</p>
+        <?php else: ?>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Categoría</th>
+                            <th>Equipo</th>
+                            <th>Serie</th>
+                            <th>Estado</th>
+                            <th>Asignado a</th>
+                            <th>Ubicación</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($equipos as $item): ?>
+                            <tr>
+                                <td><a href="/equipos/ver?id=<?= (int) $item['id'] ?>"><?= e($item['codigo']) ?></a></td>
+                                <td><?= e($item['categoria']) ?></td>
+                                <td><?= e(trim(($item['marca'] ?? '') . ' ' . ($item['modelo'] ?? '')) ?: '—') ?></td>
+                                <td><?= e($item['numero_serie'] ?? '—') ?></td>
+                                <td><span class="badge <?= estado_badge_class($item['estado']) ?>"><?= e(estado_label($item['estado'])) ?></span></td>
+                                <td><?= e($item['asignado_a'] ?? '—') ?></td>
+                                <td><?= e($item['ubicacion'] ?? '—') ?></td>
+                                <td><a class="btn btn-sm btn-outline-primary" href="/equipos/editar?id=<?= (int) $item['id'] ?>">Editar</a></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </div>
 </div>

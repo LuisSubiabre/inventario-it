@@ -10,19 +10,24 @@ $flash = flash_get();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($title) ?> · <?= e($appName) ?></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/public/css/app.css">
 </head>
-<body class="auth-body">
-    <main class="auth-wrap">
-        <div class="auth-brand"><?= e($appName) ?></div>
+<body class="bg-light">
+    <div class="container min-vh-100 d-flex align-items-center py-4">
+        <div class="row justify-content-center w-100">
+            <div class="col-12 col-sm-10 col-md-6 col-lg-4">
+                <h1 class="h3 text-center mb-4"><?= e($appName) ?></h1>
 
-        <?php if ($flash): ?>
-            <div class="alert alert-<?= e($flash['type']) ?>">
-                <?= e($flash['message']) ?>
+                <?php if ($flash): ?>
+                    <div class="alert alert-<?= flash_bootstrap_class($flash['type']) ?>" role="alert">
+                        <?= e($flash['message']) ?>
+                    </div>
+                <?php endif; ?>
+
+                <?= $content ?>
             </div>
-        <?php endif; ?>
-
-        <?= $content ?>
-    </main>
+        </div>
+    </div>
 </body>
 </html>

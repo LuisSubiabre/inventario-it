@@ -5,80 +5,88 @@
 ?>
 <div class="page-header">
     <div>
-        <h1>Insumos</h1>
-        <p>Toner, cables y otros consumibles por cantidad.</p>
+        <h1 class="h3 mb-1">Insumos</h1>
+        <p class="text-muted mb-0">Toner, cables y otros consumibles por cantidad.</p>
     </div>
-    <a class="btn" href="/insumos/crear">Nuevo insumo</a>
+    <a class="btn btn-primary" href="/insumos/crear">Nuevo insumo</a>
 </div>
 
-<div class="panel">
-    <form method="get" class="filters">
-        <div>
-            <label for="q">Buscar</label>
-            <input type="text" id="q" name="q" value="<?= e($filters['q']) ?>" placeholder="Nombre o marca">
-        </div>
-        <div>
-            <label for="categoria_id">Categoría</label>
-            <select id="categoria_id" name="categoria_id">
-                <option value="">Todas</option>
-                <?php foreach ($categorias as $cat): ?>
-                    <option value="<?= (int) $cat['id'] ?>" <?= (int) $filters['categoria_id'] === (int) $cat['id'] ? 'selected' : '' ?>>
-                        <?= e($cat['nombre']) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <div>
-            <label for="bajo">Stock</label>
-            <select id="bajo" name="bajo">
-                <option value="0" <?= !$filters['bajo'] ? 'selected' : '' ?>>Todos</option>
-                <option value="1" <?= $filters['bajo'] ? 'selected' : '' ?>>Solo stock bajo</option>
-            </select>
-        </div>
-        <div class="form-actions" style="align-self:end">
-            <button class="btn" type="submit">Filtrar</button>
-            <a class="btn btn-secondary" href="/insumos">Limpiar</a>
-        </div>
-    </form>
-</div>
-
-<div class="panel">
-    <?php if (!$insumos): ?>
-        <p class="empty">No hay insumos con esos filtros.</p>
-    <?php else: ?>
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Nombre</th>
-                        <th>Categoría</th>
-                        <th>Marca</th>
-                        <th>Stock</th>
-                        <th>Mínimo</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($insumos as $item): ?>
-                        <?php $bajo = (int) $item['stock'] <= (int) $item['stock_minimo']; ?>
-                        <tr>
-                            <td><?= e($item['nombre']) ?></td>
-                            <td><?= e($item['categoria']) ?></td>
-                            <td><?= e($item['marca'] ?? '—') ?></td>
-                            <td>
-                                <span class="badge <?= $bajo ? 'badge-warn' : 'badge-ok' ?>">
-                                    <?= (int) $item['stock'] ?> <?= e($item['unidad']) ?>
-                                </span>
-                            </td>
-                            <td><?= (int) $item['stock_minimo'] ?></td>
-                            <td class="actions">
-                                <a class="btn btn-sm" href="/insumos/ajustar?id=<?= (int) $item['id'] ?>">Ajustar</a>
-                                <a class="btn btn-sm btn-secondary" href="/insumos/editar?id=<?= (int) $item['id'] ?>">Editar</a>
-                            </td>
-                        </tr>
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label" for="q">Buscar</label>
+                <input class="form-control" type="text" id="q" name="q" value="<?= e($filters['q']) ?>" placeholder="Nombre o marca">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="categoria_id">Categoría</label>
+                <select class="form-select" id="categoria_id" name="categoria_id">
+                    <option value="">Todas</option>
+                    <?php foreach ($categorias as $cat): ?>
+                        <option value="<?= (int) $cat['id'] ?>" <?= (int) $filters['categoria_id'] === (int) $cat['id'] ? 'selected' : '' ?>>
+                            <?= e($cat['nombre']) ?>
+                        </option>
                     <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-    <?php endif; ?>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="bajo">Stock</label>
+                <select class="form-select" id="bajo" name="bajo">
+                    <option value="0" <?= !$filters['bajo'] ? 'selected' : '' ?>>Todos</option>
+                    <option value="1" <?= $filters['bajo'] ? 'selected' : '' ?>>Solo stock bajo</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary" type="submit">Filtrar</button>
+                    <a class="btn btn-outline-secondary" href="/insumos">Limpiar</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <?php if (!$insumos): ?>
+            <p class="text-muted mb-0">No hay insumos con esos filtros.</p>
+        <?php else: ?>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Categoría</th>
+                            <th>Marca</th>
+                            <th>Stock</th>
+                            <th>Mínimo</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($insumos as $item): ?>
+                            <?php $bajo = (int) $item['stock'] <= (int) $item['stock_minimo']; ?>
+                            <tr>
+                                <td><?= e($item['nombre']) ?></td>
+                                <td><?= e($item['categoria']) ?></td>
+                                <td><?= e($item['marca'] ?? '—') ?></td>
+                                <td>
+                                    <span class="badge <?= $bajo ? 'text-bg-warning' : 'text-bg-success' ?>">
+                                        <?= (int) $item['stock'] ?> <?= e($item['unidad']) ?>
+                                    </span>
+                                </td>
+                                <td><?= (int) $item['stock_minimo'] ?></td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <a class="btn btn-sm btn-primary" href="/insumos/ajustar?id=<?= (int) $item['id'] ?>">Ajustar</a>
+                                        <a class="btn btn-sm btn-outline-secondary" href="/insumos/editar?id=<?= (int) $item['id'] ?>">Editar</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </div>
 </div>

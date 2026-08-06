@@ -4,61 +4,71 @@
 ?>
 <div class="page-header">
     <div>
-        <h1><?= e($equipo['codigo']) ?></h1>
-        <p><?= e(trim(($equipo['marca'] ?? '') . ' ' . ($equipo['modelo'] ?? '')) ?: 'Detalle del equipo') ?></p>
+        <h1 class="h3 mb-1"><?= e($equipo['codigo']) ?></h1>
+        <p class="text-muted mb-0"><?= e(trim(($equipo['marca'] ?? '') . ' ' . ($equipo['modelo'] ?? '')) ?: 'Detalle del equipo') ?></p>
     </div>
-    <div class="actions">
-        <a class="btn" href="/equipos/editar?id=<?= (int) $equipo['id'] ?>">Editar</a>
-        <a class="btn btn-secondary" href="/equipos">Volver</a>
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary" href="/equipos/editar?id=<?= (int) $equipo['id'] ?>">Editar</a>
+        <a class="btn btn-outline-secondary" href="/equipos">Volver</a>
     </div>
 </div>
 
-<div class="panel">
-    <dl class="detail-list">
-        <dt>Categoría</dt>
-        <dd><?= e($equipo['categoria']) ?></dd>
-        <dt>Número de serie</dt>
-        <dd><?= e($equipo['numero_serie'] ?? '—') ?></dd>
-        <dt>Estado</dt>
-        <dd><span class="badge badge-<?= e($equipo['estado']) ?>"><?= e(estado_label($equipo['estado'])) ?></span></dd>
-        <dt>Asignado a</dt>
-        <dd><?= e($equipo['asignado_a'] ?? '—') ?></dd>
-        <dt>Ubicación</dt>
-        <dd><?= e($equipo['ubicacion'] ?? '—') ?></dd>
-        <dt>Notas</dt>
-        <dd><?= nl2br(e($equipo['notas'] ?? '—')) ?></dd>
-    </dl>
+<div class="card mb-3">
+    <div class="card-body">
+        <table class="table mb-3">
+            <tbody>
+                <tr><th style="width:180px">Categoría</th><td><?= e($equipo['categoria']) ?></td></tr>
+                <tr><th>Número de serie</th><td><?= e($equipo['numero_serie'] ?? '—') ?></td></tr>
+                <tr><th>Estado</th><td><span class="badge <?= estado_badge_class($equipo['estado']) ?>"><?= e(estado_label($equipo['estado'])) ?></span></td></tr>
+                <tr><th>Asignado a</th><td><?= e($equipo['asignado_a'] ?? '—') ?></td></tr>
+                <tr><th>Ubicación</th><td><?= e($equipo['ubicacion'] ?? '—') ?></td></tr>
+                <tr><th>Notas</th><td><?= nl2br(e($equipo['notas'] ?? '—')) ?></td></tr>
+            </tbody>
+        </table>
 
-    <form method="post" action="/equipos/eliminar" onsubmit="return confirm('¿Eliminar este equipo?');" style="margin-top:1rem">
-        <input type="hidden" name="id" value="<?= (int) $equipo['id'] ?>">
-        <button class="btn btn-danger" type="submit">Eliminar equipo</button>
-    </form>
+        <button
+            type="button"
+            class="btn btn-danger"
+            data-bs-toggle="modal"
+            data-bs-target="#confirmDeleteModal"
+            data-delete-form="deleteEquipoForm"
+            data-delete-title="Eliminar equipo"
+            data-delete-message="¿Seguro que deseas eliminar el equipo «<?= e($equipo['codigo']) ?>»? Se borrará también su historial de movimientos."
+        >
+            Eliminar equipo
+        </button>
+        <form id="deleteEquipoForm" method="post" action="/equipos/eliminar" class="d-none">
+            <input type="hidden" name="id" value="<?= (int) $equipo['id'] ?>">
+        </form>
+    </div>
 </div>
 
-<div class="panel">
-    <h2>Historial de movimientos</h2>
-    <?php if (!$movimientos): ?>
-        <p class="empty">Sin movimientos registrados.</p>
-    <?php else: ?>
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Fecha</th>
-                        <th>Tipo</th>
-                        <th>Detalle</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($movimientos as $mov): ?>
+<div class="card">
+    <div class="card-body">
+        <h2 class="h5">Historial de movimientos</h2>
+        <?php if (!$movimientos): ?>
+            <p class="text-muted mb-0">No hay movimientos registrados.</p>
+        <?php else: ?>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
                         <tr>
-                            <td><?= e(date('d/m/Y H:i', strtotime($mov['created_at']))) ?></td>
-                            <td><?= e($mov['tipo']) ?></td>
-                            <td><?= e($mov['detalle'] ?? '') ?></td>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Detalle</th>
                         </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-    <?php endif; ?>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($movimientos as $mov): ?>
+                            <tr>
+                                <td><?= e(date('d/m/Y H:i', strtotime($mov['created_at']))) ?></td>
+                                <td><?= e($mov['tipo']) ?></td>
+                                <td><?= e($mov['detalle'] ?? '') ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </div>
 </div>

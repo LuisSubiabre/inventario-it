@@ -31,7 +31,7 @@ function require_login(): void
         $_SESSION['redirect_after_login'] = $_SERVER['REQUEST_URI'] ?? '/';
     }
 
-    flash_set('info', 'Iniciá sesión para continuar.');
+    flash_set('info', 'Inicia sesión para continuar.');
     redirect('/login');
 }
 

@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $id,
         ]);
 
-        flash_set('success', 'Insumo actualizado. Para cambiar stock usá Ajustar.');
+        flash_set('success', 'Insumo actualizado. Para cambiar el stock usa Ajustar.');
         redirect('/insumos');
     }
 }

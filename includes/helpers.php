@@ -46,6 +46,28 @@ function nav_active(string $prefix): string
     return str_starts_with($path, $prefix) ? 'active' : '';
 }
 
+function estado_badge_class(string $estado): string
+{
+    return match ($estado) {
+        'disponible' => 'text-bg-success',
+        'asignado' => 'text-bg-primary',
+        'reparacion' => 'text-bg-warning',
+        'baja' => 'text-bg-danger',
+        default => 'text-bg-secondary',
+    };
+}
+
+function flash_bootstrap_class(string $type): string
+{
+    return match ($type) {
+        'success' => 'success',
+        'error' => 'danger',
+        'info' => 'info',
+        'warning' => 'warning',
+        default => 'info',
+    };
+}
+
 function estado_label(string $estado): string
 {
     return match ($estado) {

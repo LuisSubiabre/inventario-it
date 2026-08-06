@@ -8,89 +8,75 @@
 ?>
 <div class="page-header">
     <div>
-        <h1>Panel de inventario</h1>
-        <p>Resumen de equipos informáticos e insumos.</p>
+        <h1 class="h3 mb-1">Panel de inventario</h1>
+        <p class="text-muted mb-0">Resumen de equipos informáticos e insumos.</p>
     </div>
-    <div class="actions">
-        <a class="btn" href="/equipos/crear">Nuevo equipo</a>
-        <a class="btn btn-secondary" href="/insumos/crear">Nuevo insumo</a>
-    </div>
-</div>
-
-<div class="card-grid">
-    <div class="card">
-        <div class="label">Equipos</div>
-        <div class="value"><?= (int) $totalEquipos ?></div>
-    </div>
-    <div class="card">
-        <div class="label">Disponibles</div>
-        <div class="value"><?= (int) $totalesEstado['disponible'] ?></div>
-    </div>
-    <div class="card">
-        <div class="label">Asignados</div>
-        <div class="value"><?= (int) $totalesEstado['asignado'] ?></div>
-    </div>
-    <div class="card">
-        <div class="label">Insumos</div>
-        <div class="value"><?= (int) $totalInsumos ?></div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-primary" href="/equipos/crear">Nuevo equipo</a>
+        <a class="btn btn-outline-secondary" href="/insumos/crear">Nuevo insumo</a>
     </div>
 </div>
 
-<div class="panel">
-    <h2>Insumos con stock bajo</h2>
-    <?php if (!$stockBajo): ?>
-        <p class="empty">No hay insumos por debajo del mínimo.</p>
-    <?php else: ?>
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Insumo</th>
-                        <th>Categoría</th>
-                        <th>Stock</th>
-                        <th>Mínimo</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($stockBajo as $item): ?>
-                        <tr>
-                            <td><?= e($item['nombre']) ?></td>
-                            <td><?= e($item['categoria']) ?></td>
-                            <td><span class="badge badge-warn"><?= (int) $item['stock'] ?> <?= e($item['unidad']) ?></span></td>
-                            <td><?= (int) $item['stock_minimo'] ?></td>
-                            <td><a class="btn btn-sm" href="/insumos/ajustar?id=<?= (int) $item['id'] ?>">Ajustar</a></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="text-muted small">Equipos</div>
+                <div class="fs-3 fw-semibold"><?= (int) $totalEquipos ?></div>
+            </div>
         </div>
-    <?php endif; ?>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="text-muted small">Disponibles</div>
+                <div class="fs-3 fw-semibold"><?= (int) $totalesEstado['disponible'] ?></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="text-muted small">Asignados</div>
+                <div class="fs-3 fw-semibold"><?= (int) $totalesEstado['asignado'] ?></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="text-muted small">Insumos</div>
+                <div class="fs-3 fw-semibold"><?= (int) $totalInsumos ?></div>
+            </div>
+        </div>
+    </div>
 </div>
 
-<div class="two-col">
-    <div class="panel">
-        <h2>Últimos movimientos de equipos</h2>
-        <?php if (!$ultimosEquipos): ?>
-            <p class="empty">Sin movimientos todavía.</p>
+<div class="card mb-4">
+    <div class="card-body">
+        <h2 class="h5">Insumos con stock bajo</h2>
+        <?php if (!$stockBajo): ?>
+            <p class="text-muted mb-0">No hay insumos por debajo del mínimo.</p>
         <?php else: ?>
-            <div class="table-wrap">
-                <table>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
                     <thead>
                         <tr>
-                            <th>Fecha</th>
-                            <th>Equipo</th>
-                            <th>Tipo</th>
-                            <th>Detalle</th>
+                            <th>Insumo</th>
+                            <th>Categoría</th>
+                            <th>Stock</th>
+                            <th>Mínimo</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($ultimosEquipos as $mov): ?>
+                        <?php foreach ($stockBajo as $item): ?>
                             <tr>
-                                <td><?= e(date('d/m/Y H:i', strtotime($mov['created_at']))) ?></td>
-                                <td><?= e($mov['codigo']) ?> · <?= e(trim(($mov['marca'] ?? '') . ' ' . ($mov['modelo'] ?? ''))) ?></td>
-                                <td><?= e($mov['tipo']) ?></td>
-                                <td><?= e($mov['detalle'] ?? '') ?></td>
+                                <td><?= e($item['nombre']) ?></td>
+                                <td><?= e($item['categoria']) ?></td>
+                                <td><span class="badge text-bg-warning"><?= (int) $item['stock'] ?> <?= e($item['unidad']) ?></span></td>
+                                <td><?= (int) $item['stock_minimo'] ?></td>
+                                <td><a class="btn btn-sm btn-primary" href="/insumos/ajustar?id=<?= (int) $item['id'] ?>">Ajustar</a></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -98,34 +84,73 @@
             </div>
         <?php endif; ?>
     </div>
+</div>
 
-    <div class="panel">
-        <h2>Últimos movimientos de insumos</h2>
-        <?php if (!$ultimosInsumos): ?>
-            <p class="empty">Sin movimientos todavía.</p>
-        <?php else: ?>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Fecha</th>
-                            <th>Insumo</th>
-                            <th>Tipo</th>
-                            <th>Cant.</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($ultimosInsumos as $mov): ?>
-                            <tr>
-                                <td><?= e(date('d/m/Y H:i', strtotime($mov['created_at']))) ?></td>
-                                <td><?= e($mov['nombre']) ?></td>
-                                <td><?= e($mov['tipo']) ?></td>
-                                <td><?= (int) $mov['cantidad'] ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5">Últimos movimientos de equipos</h2>
+                <?php if (!$ultimosEquipos): ?>
+                    <p class="text-muted mb-0">Aún no hay movimientos.</p>
+                <?php else: ?>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Equipo</th>
+                                    <th>Tipo</th>
+                                    <th>Detalle</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($ultimosEquipos as $mov): ?>
+                                    <tr>
+                                        <td><?= e(date('d/m/Y H:i', strtotime($mov['created_at']))) ?></td>
+                                        <td><?= e($mov['codigo']) ?> · <?= e(trim(($mov['marca'] ?? '') . ' ' . ($mov['modelo'] ?? ''))) ?></td>
+                                        <td><?= e($mov['tipo']) ?></td>
+                                        <td><?= e($mov['detalle'] ?? '') ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php endif; ?>
             </div>
-        <?php endif; ?>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5">Últimos movimientos de insumos</h2>
+                <?php if (!$ultimosInsumos): ?>
+                    <p class="text-muted mb-0">Aún no hay movimientos.</p>
+                <?php else: ?>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Insumo</th>
+                                    <th>Tipo</th>
+                                    <th>Cant.</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($ultimosInsumos as $mov): ?>
+                                    <tr>
+                                        <td><?= e(date('d/m/Y H:i', strtotime($mov['created_at']))) ?></td>
+                                        <td><?= e($mov['nombre']) ?></td>
+                                        <td><?= e($mov['tipo']) ?></td>
+                                        <td><?= (int) $mov['cantidad'] ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
     </div>
 </div>

@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Estado inválido.';
     }
     if ($equipo['estado'] === 'asignado' && $equipo['asignado_a'] === '') {
-        $errors[] = 'Indicá a quién está asignado el equipo.';
+        $errors[] = 'Indica a quién está asignado el equipo.';
     }
     if ($equipo['estado'] !== 'asignado') {
         $equipo['asignado_a'] = '';

@@ -1,84 +1,139 @@
 <?php
 /** @var array $categorias */
 /** @var array $errors */
+
+$equipos = array_values(array_filter($categorias, static fn ($c) => $c['tipo'] === 'equipo'));
+$insumos = array_values(array_filter($categorias, static fn ($c) => $c['tipo'] === 'insumo'));
 ?>
 <div class="page-header">
     <div>
-        <h1>Categorías</h1>
-        <p>Clasificación de equipos e insumos.</p>
+        <h1 class="h3 mb-1">Categorías</h1>
+        <p class="text-muted mb-0">Clasificación de equipos e insumos.</p>
     </div>
 </div>
 
 <?php if ($errors): ?>
-    <div class="alert alert-error">
+    <div class="alert alert-danger">
         <?php foreach ($errors as $error): ?>
             <div><?= e($error) ?></div>
         <?php endforeach; ?>
     </div>
 <?php endif; ?>
 
-<div class="panel">
-    <h2>Nueva categoría</h2>
-    <form method="post" class="form-grid">
-        <input type="hidden" name="action" value="create">
-        <div>
-            <label for="nombre">Nombre</label>
-            <input type="text" id="nombre" name="nombre" required>
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Nueva categoría</h2>
+                <form method="post">
+                    <input type="hidden" name="action" value="create">
+                    <div class="mb-3">
+                        <label class="form-label" for="nombre">Nombre</label>
+                        <input class="form-control" type="text" id="nombre" name="nombre" required placeholder="Ej: Monitor">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="tipo">Tipo</label>
+                        <select class="form-select" id="tipo" name="tipo" required>
+                            <option value="equipo">Equipo</option>
+                            <option value="insumo">Insumo</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary w-100" type="submit">Agregar categoría</button>
+                </form>
+            </div>
         </div>
-        <div>
-            <label for="tipo">Tipo</label>
-            <select id="tipo" name="tipo" required>
-                <option value="equipo">Equipo</option>
-                <option value="insumo">Insumo</option>
-            </select>
-        </div>
-        <div class="form-actions" style="align-self:end">
-            <button class="btn" type="submit">Agregar</button>
-        </div>
-    </form>
-</div>
+    </div>
 
-<div class="panel">
-    <h2>Listado</h2>
-    <?php if (!$categorias): ?>
-        <p class="empty">No hay categorías.</p>
-    <?php else: ?>
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Nombre</th>
-                        <th>Tipo</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($categorias as $cat): ?>
-                        <tr>
-                            <td>
-                                <form method="post" class="actions" style="align-items:center">
-                                    <input type="hidden" name="action" value="update">
-                                    <input type="hidden" name="id" value="<?= (int) $cat['id'] ?>">
-                                    <input type="text" name="nombre" value="<?= e($cat['nombre']) ?>" required style="min-width:160px">
-                                    <select name="tipo">
-                                        <option value="equipo" <?= $cat['tipo'] === 'equipo' ? 'selected' : '' ?>>Equipo</option>
-                                        <option value="insumo" <?= $cat['tipo'] === 'insumo' ? 'selected' : '' ?>>Insumo</option>
-                                    </select>
-                                    <button class="btn btn-sm" type="submit">Guardar</button>
-                                </form>
-                            </td>
-                            <td><?= e(ucfirst($cat['tipo'])) ?></td>
-                            <td>
-                                <form method="post" onsubmit="return confirm('¿Eliminar categoría?');">
-                                    <input type="hidden" name="action" value="delete">
-                                    <input type="hidden" name="id" value="<?= (int) $cat['id'] ?>">
-                                    <button class="btn btn-sm btn-danger" type="submit">Eliminar</button>
-                                </form>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-    <?php endif; ?>
+    <div class="col-lg-8">
+        <?php if (!$categorias): ?>
+            <div class="card shadow-sm">
+                <div class="card-body text-muted">No hay categorías registradas.</div>
+            </div>
+        <?php else: ?>
+            <?php
+            $grupos = [
+                'equipo' => ['titulo' => 'Equipos', 'items' => $equipos, 'badge' => 'text-bg-primary'],
+                'insumo' => ['titulo' => 'Insumos', 'items' => $insumos, 'badge' => 'text-bg-success'],
+            ];
+            ?>
+            <?php foreach ($grupos as $tipo => $grupo): ?>
+                <?php if (!$grupo['items']) {
+                    continue;
+                } ?>
+                <div class="card shadow-sm mb-3">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold"><?= e($grupo['titulo']) ?></span>
+                        <span class="badge text-bg-light text-dark"><?= count($grupo['items']) ?></span>
+                    </div>
+                    <div class="card-body p-0">
+                        <?php foreach ($grupo['items'] as $cat): ?>
+                            <div class="catalog-item">
+                                <div class="catalog-item-main">
+                                    <div class="fw-medium"><?= e($cat['nombre']) ?></div>
+                                    <span class="badge <?= $grupo['badge'] ?>"><?= e(ucfirst($cat['tipo'])) ?></span>
+                                </div>
+                                <div class="catalog-item-actions">
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-primary"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#editCategoria<?= (int) $cat['id'] ?>"
+                                    >
+                                        Editar
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#confirmDeleteModal"
+                                        data-delete-form="deleteCategoria<?= (int) $cat['id'] ?>"
+                                        data-delete-title="Eliminar categoría"
+                                        data-delete-message="¿Seguro que deseas eliminar la categoría «<?= e($cat['nombre']) ?>»? Si está en uso, no se podrá eliminar."
+                                    >
+                                        Eliminar
+                                    </button>
+                                    <form id="deleteCategoria<?= (int) $cat['id'] ?>" method="post" class="d-none">
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="id" value="<?= (int) $cat['id'] ?>">
+                                    </form>
+                                </div>
+                            </div>
+
+                            <div class="modal fade" id="editCategoria<?= (int) $cat['id'] ?>" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content">
+                                        <form method="post">
+                                            <div class="modal-header">
+                                                <h2 class="modal-title fs-5">Editar categoría</h2>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <input type="hidden" name="action" value="update">
+                                                <input type="hidden" name="id" value="<?= (int) $cat['id'] ?>">
+                                                <div class="mb-3">
+                                                    <label class="form-label" for="nombre<?= (int) $cat['id'] ?>">Nombre</label>
+                                                    <input class="form-control" type="text" id="nombre<?= (int) $cat['id'] ?>" name="nombre" value="<?= e($cat['nombre']) ?>" required>
+                                                </div>
+                                                <div class="mb-0">
+                                                    <label class="form-label" for="tipo<?= (int) $cat['id'] ?>">Tipo</label>
+                                                    <select class="form-select" id="tipo<?= (int) $cat['id'] ?>" name="tipo" required>
+                                                        <option value="equipo" <?= $cat['tipo'] === 'equipo' ? 'selected' : '' ?>>Equipo</option>
+                                                        <option value="insumo" <?= $cat['tipo'] === 'insumo' ? 'selected' : '' ?>>Insumo</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </div>
 </div>

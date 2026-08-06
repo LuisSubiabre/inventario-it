@@ -4,68 +4,105 @@
 ?>
 <div class="page-header">
     <div>
-        <h1>Ubicaciones</h1>
-        <p>Oficinas, salas y depósitos donde se encuentran los equipos.</p>
+        <h1 class="h3 mb-1">Ubicaciones</h1>
+        <p class="text-muted mb-0">Oficinas, salas y depósitos donde se encuentran los equipos.</p>
     </div>
 </div>
 
 <?php if ($errors): ?>
-    <div class="alert alert-error">
+    <div class="alert alert-danger">
         <?php foreach ($errors as $error): ?>
             <div><?= e($error) ?></div>
         <?php endforeach; ?>
     </div>
 <?php endif; ?>
 
-<div class="panel">
-    <h2>Nueva ubicación</h2>
-    <form method="post" class="form-grid">
-        <input type="hidden" name="action" value="create">
-        <div>
-            <label for="nombre">Nombre</label>
-            <input type="text" id="nombre" name="nombre" required>
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Nueva ubicación</h2>
+                <form method="post">
+                    <input type="hidden" name="action" value="create">
+                    <div class="mb-3">
+                        <label class="form-label" for="nombre">Nombre</label>
+                        <input class="form-control" type="text" id="nombre" name="nombre" required placeholder="Ej: Sala de reuniones">
+                    </div>
+                    <button class="btn btn-primary w-100" type="submit">Agregar ubicación</button>
+                </form>
+            </div>
         </div>
-        <div class="form-actions" style="align-self:end">
-            <button class="btn" type="submit">Agregar</button>
-        </div>
-    </form>
-</div>
+    </div>
 
-<div class="panel">
-    <h2>Listado</h2>
-    <?php if (!$ubicaciones): ?>
-        <p class="empty">No hay ubicaciones.</p>
-    <?php else: ?>
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Nombre</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Listado</span>
+                <span class="badge text-bg-light text-dark"><?= count($ubicaciones) ?></span>
+            </div>
+            <div class="card-body p-0">
+                <?php if (!$ubicaciones): ?>
+                    <div class="p-3 text-muted">No hay ubicaciones registradas.</div>
+                <?php else: ?>
                     <?php foreach ($ubicaciones as $ubi): ?>
-                        <tr>
-                            <td>
-                                <form method="post" class="actions" style="align-items:center">
-                                    <input type="hidden" name="action" value="update">
-                                    <input type="hidden" name="id" value="<?= (int) $ubi['id'] ?>">
-                                    <input type="text" name="nombre" value="<?= e($ubi['nombre']) ?>" required style="min-width:200px">
-                                    <button class="btn btn-sm" type="submit">Guardar</button>
-                                </form>
-                            </td>
-                            <td>
-                                <form method="post" onsubmit="return confirm('¿Eliminar ubicación?');">
+                        <div class="catalog-item">
+                            <div class="catalog-item-main">
+                                <div class="fw-medium"><?= e($ubi['nombre']) ?></div>
+                            </div>
+                            <div class="catalog-item-actions">
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-primary"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#editUbicacion<?= (int) $ubi['id'] ?>"
+                                >
+                                    Editar
+                                </button>
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-danger"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#confirmDeleteModal"
+                                    data-delete-form="deleteUbicacion<?= (int) $ubi['id'] ?>"
+                                    data-delete-title="Eliminar ubicación"
+                                    data-delete-message="¿Seguro que deseas eliminar la ubicación «<?= e($ubi['nombre']) ?>»?"
+                                >
+                                    Eliminar
+                                </button>
+                                <form id="deleteUbicacion<?= (int) $ubi['id'] ?>" method="post" class="d-none">
                                     <input type="hidden" name="action" value="delete">
                                     <input type="hidden" name="id" value="<?= (int) $ubi['id'] ?>">
-                                    <button class="btn btn-sm btn-danger" type="submit">Eliminar</button>
                                 </form>
-                            </td>
-                        </tr>
+                            </div>
+                        </div>
+
+                        <div class="modal fade" id="editUbicacion<?= (int) $ubi['id'] ?>" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <form method="post">
+                                        <div class="modal-header">
+                                            <h2 class="modal-title fs-5">Editar ubicación</h2>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <input type="hidden" name="action" value="update">
+                                            <input type="hidden" name="id" value="<?= (int) $ubi['id'] ?>">
+                                            <div class="mb-0">
+                                                <label class="form-label" for="nombre<?= (int) $ubi['id'] ?>">Nombre</label>
+                                                <input class="form-control" type="text" id="nombre<?= (int) $ubi['id'] ?>" name="nombre" value="<?= e($ubi['nombre']) ?>" required>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                            <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
                     <?php endforeach; ?>
-                </tbody>
-            </table>
+                <?php endif; ?>
+            </div>
         </div>
-    <?php endif; ?>
+    </div>
 </div>
