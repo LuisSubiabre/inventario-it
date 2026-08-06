@@ -19,7 +19,6 @@
     <?php foreach ($equipos as $item): ?>
         <?php
         $nombre = trim(($item['marca'] ?? '') . ' ' . ($item['modelo'] ?? ''));
-        $ubicacion = trim((string) ($item['ubicacion'] ?? ''));
         $qrValue = qr_url_inventario((string) $item['codigo']);
         ?>
         <div class="label-card">
@@ -32,9 +31,6 @@
             <div class="label-name"><?= e($nombre !== '' ? $nombre : $item['categoria']) ?></div>
             <div class="label-meta">
                 <span><?= e($item['categoria']) ?></span>
-                <?php if ($ubicacion !== ''): ?>
-                    <span><?= e($ubicacion) ?></span>
-                <?php endif; ?>
                 <?php if (!empty($item['numero_serie'])): ?>
                     <span>S/N <?= e($item['numero_serie']) ?></span>
                 <?php endif; ?>

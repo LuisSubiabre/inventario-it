@@ -14,7 +14,7 @@ $flash = flash_get();
     <link rel="stylesheet" href="/public/css/app.css">
 </head>
 <body class="bg-light">
-    <div class="container min-vh-100 d-flex align-items-center py-4">
+    <div class="container min-vh-100 d-flex flex-column justify-content-center py-4">
         <div class="row justify-content-center w-100">
             <div class="col-12 col-sm-10 col-md-6 col-lg-4">
                 <h1 class="h3 text-center mb-4"><?= e($appName) ?></h1>
@@ -26,6 +26,11 @@ $flash = flash_get();
                 <?php endif; ?>
 
                 <?= $content ?>
+
+                <p class="text-center text-muted small mt-4 mb-0">
+                    Desarrollado por:
+                    <a href="https://github.com/LuisSubiabre" target="_blank" rel="noopener noreferrer" class="link-secondary">Luis Subiabre</a>
+                </p>
             </div>
         </div>
     </div>

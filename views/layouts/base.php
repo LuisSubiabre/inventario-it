@@ -59,7 +59,8 @@ $flash = flash_get();
 
     <footer class="border-top py-3 mt-auto">
         <div class="container text-center text-muted small">
-            Inventario IT y audio
+            Inventario IT y audio · Desarrollado por:
+            <a href="https://github.com/LuisSubiabre" target="_blank" rel="noopener noreferrer" class="link-secondary">Luis Subiabre</a>
         </div>
     </footer>
 

@@ -14,7 +14,7 @@ $orgName = $orgName ?? '';
     <link rel="stylesheet" href="/public/css/app.css">
     <link rel="stylesheet" href="/public/css/consulta.css">
 </head>
-<body class="consulta-body">
+<body class="consulta-body d-flex flex-column min-vh-100">
     <header class="consulta-header">
         <div class="container py-3">
             <?php if ($orgName !== ''): ?>
@@ -23,8 +23,14 @@ $orgName = $orgName ?? '';
             <div class="consulta-app"><?= e($appName) ?></div>
         </div>
     </header>
-    <main class="container py-4">
+    <main class="container py-4 flex-grow-1">
         <?= $content ?>
     </main>
+    <footer class="consulta-footer">
+        <div class="container py-3 text-center">
+            Desarrollado por:
+            <a href="https://github.com/LuisSubiabre" target="_blank" rel="noopener noreferrer">Luis Subiabre</a>
+        </div>
+    </footer>
 </body>
 </html>

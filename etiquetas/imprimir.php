@@ -31,11 +31,9 @@ if (!$ids) {
 
 $placeholders = implode(',', array_fill(0, count($ids), '?'));
 $stmt = $pdo->prepare(
-    "SELECT e.id, e.codigo, e.marca, e.modelo, e.numero_serie,
-            c.nombre AS categoria, u.nombre AS ubicacion
+    "SELECT e.id, e.codigo, e.marca, e.modelo, e.numero_serie, c.nombre AS categoria
      FROM equipos e
      JOIN categorias c ON c.id = e.categoria_id
-     LEFT JOIN ubicaciones u ON u.id = e.ubicacion_id
      WHERE e.id IN ($placeholders)
      ORDER BY e.codigo ASC"
 );
