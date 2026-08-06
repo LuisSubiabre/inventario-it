@@ -56,12 +56,14 @@ CREATE TABLE equipos (
   estado ENUM('disponible', 'asignado', 'reparacion', 'baja') NOT NULL DEFAULT 'disponible',
   asignado_a VARCHAR(150) NULL,
   notas TEXT NULL,
+  etiqueta_impresa TINYINT(1) NOT NULL DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uq_equipos_codigo (codigo),
   KEY idx_equipos_estado (estado),
   KEY idx_equipos_categoria (categoria_id),
   KEY idx_equipos_ubicacion (ubicacion_id),
+  KEY idx_equipos_etiqueta (etiqueta_impresa),
   CONSTRAINT fk_equipos_categoria FOREIGN KEY (categoria_id) REFERENCES categorias(id),
   CONSTRAINT fk_equipos_ubicacion FOREIGN KEY (ubicacion_id) REFERENCES ubicaciones(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -77,12 +79,14 @@ CREATE TABLE audio (
   estado ENUM('disponible', 'asignado', 'reparacion', 'baja') NOT NULL DEFAULT 'disponible',
   asignado_a VARCHAR(150) NULL,
   notas TEXT NULL,
+  etiqueta_impresa TINYINT(1) NOT NULL DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uq_audio_codigo (codigo),
   KEY idx_audio_estado (estado),
   KEY idx_audio_categoria (categoria_id),
   KEY idx_audio_ubicacion (ubicacion_id),
+  KEY idx_audio_etiqueta (etiqueta_impresa),
   CONSTRAINT fk_audio_categoria FOREIGN KEY (categoria_id) REFERENCES categorias(id),
   CONSTRAINT fk_audio_ubicacion FOREIGN KEY (ubicacion_id) REFERENCES ubicaciones(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

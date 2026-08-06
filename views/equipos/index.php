@@ -8,8 +8,10 @@ $exportQuery = http_build_query(array_filter([
     'categoria_id' => $filters['categoria_id'] ?? '',
     'estado' => $filters['estado'] ?? '',
     'ubicacion_id' => $filters['ubicacion_id'] ?? '',
+    'etiqueta' => $filters['etiqueta'] ?? '',
 ], static fn ($v) => $v !== null && $v !== ''));
 $exportBase = '/export/equipos' . ($exportQuery !== '' ? '?' . $exportQuery : '');
+$canToggleEtiqueta = can_any(['etiquetas.imprimir', 'equipos.editar']);
 ?>
 <div class="page-header">
     <div>
@@ -39,7 +41,7 @@ $exportBase = '/export/equipos' . ($exportQuery !== '' ? '?' . $exportQuery : ''
 <div class="card mb-3">
     <div class="card-body">
         <form method="get" class="row g-3 align-items-end">
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <label class="form-label" for="q">Buscar</label>
                 <input class="form-control" type="text" id="q" name="q" value="<?= e($filters['q']) ?>" placeholder="Código, marca, serie...">
             </div>
@@ -76,7 +78,15 @@ $exportBase = '/export/equipos' . ($exportQuery !== '' ? '?' . $exportQuery : ''
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
+                <label class="form-label" for="etiqueta">Etiqueta</label>
+                <select class="form-select" id="etiqueta" name="etiqueta">
+                    <option value="" <?= ($filters['etiqueta'] ?? '') === '' ? 'selected' : '' ?>>Todas</option>
+                    <option value="1" <?= ($filters['etiqueta'] ?? '') === '1' ? 'selected' : '' ?>>Impresa</option>
+                    <option value="0" <?= ($filters['etiqueta'] ?? '') === '0' ? 'selected' : '' ?>>Pendiente</option>
+                </select>
+            </div>
+            <div class="col-md-2">
                 <div class="d-flex gap-2">
                     <button class="btn btn-primary" type="submit">Filtrar</button>
                     <a class="btn btn-outline-secondary" href="/equipos">Limpiar</a>
@@ -114,11 +124,13 @@ $exportBase = '/export/equipos' . ($exportQuery !== '' ? '?' . $exportQuery : ''
                             <th>Estado</th>
                             <th>Asignado a</th>
                             <th>Ubicación</th>
+                            <th class="text-center">Etiqueta</th>
                             <th></th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach ($equipos as $item): ?>
+                            <?php $impresa = !empty($item['etiqueta_impresa']); ?>
                             <tr>
                                 <?php if (can('exportar.pdf')): ?>
                                     <td>
@@ -132,6 +144,20 @@ $exportBase = '/export/equipos' . ($exportQuery !== '' ? '?' . $exportQuery : ''
                                 <td><span class="badge <?= estado_badge_class($item['estado']) ?>"><?= e(estado_label($item['estado'])) ?></span></td>
                                 <td><?= e($item['asignado_a'] ?? '—') ?></td>
                                 <td><?= e($item['ubicacion'] ?? '—') ?></td>
+                                <td class="text-center">
+                                    <div class="form-check form-switch d-inline-flex justify-content-center mb-0" title="<?= $impresa ? 'Etiqueta impresa' : 'Etiqueta pendiente' ?>">
+                                        <input
+                                            class="form-check-input etiqueta-switch"
+                                            type="checkbox"
+                                            role="switch"
+                                            data-tipo="equipo"
+                                            data-id="<?= (int) $item['id'] ?>"
+                                            <?= $impresa ? 'checked' : '' ?>
+                                            <?= $canToggleEtiqueta ? '' : 'disabled' ?>
+                                            aria-label="Etiqueta impresa <?= e($item['codigo']) ?>"
+                                        >
+                                    </div>
+                                </td>
                                 <td>
                                     <div class="d-flex gap-1 flex-wrap">
                                         <a class="btn btn-sm btn-outline-primary" href="/equipos/ver?id=<?= (int) $item['id'] ?>">Ver</a>

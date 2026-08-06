@@ -122,8 +122,50 @@
     });
   }
 
+  function initEtiquetaSwitches() {
+    document.addEventListener('change', async (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement) || !target.classList.contains('etiqueta-switch')) {
+        return;
+      }
+
+      const tipo = target.getAttribute('data-tipo') || '';
+      const id = target.getAttribute('data-id') || '';
+      const valor = target.checked ? '1' : '0';
+      const previous = !target.checked;
+
+      target.disabled = true;
+
+      try {
+        const body = new URLSearchParams({ tipo, id, valor });
+        const response = await fetch('/etiqueta/toggle', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+            Accept: 'application/json',
+          },
+          body: body.toString(),
+        });
+        const data = await response.json();
+        if (!response.ok || !data.ok) {
+          throw new Error(data.error || 'No se pudo actualizar.');
+        }
+        const wrap = target.closest('[title]');
+        if (wrap) {
+          wrap.setAttribute('title', target.checked ? 'Etiqueta impresa' : 'Etiqueta pendiente');
+        }
+      } catch (error) {
+        target.checked = previous;
+        window.alert(error instanceof Error ? error.message : 'No se pudo actualizar la etiqueta.');
+      } finally {
+        target.disabled = false;
+      }
+    });
+  }
+
   onReady(() => {
     initExportSelection();
     initConfirmDelete();
+    initEtiquetaSwitches();
   });
 })();

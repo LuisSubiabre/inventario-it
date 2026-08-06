@@ -9,6 +9,7 @@ $pdo = db();
 $categoriaId = isset($_GET['categoria_id']) && $_GET['categoria_id'] !== '' ? (int) $_GET['categoria_id'] : null;
 $estado = isset($_GET['estado']) && $_GET['estado'] !== '' ? (string) $_GET['estado'] : null;
 $ubicacionId = isset($_GET['ubicacion_id']) && $_GET['ubicacion_id'] !== '' ? (int) $_GET['ubicacion_id'] : null;
+$etiqueta = isset($_GET['etiqueta']) && $_GET['etiqueta'] !== '' ? (string) $_GET['etiqueta'] : null;
 $q = trim((string) ($_GET['q'] ?? ''));
 
 $sql = "SELECT e.*, c.nombre AS categoria, u.nombre AS ubicacion
@@ -29,6 +30,10 @@ if ($estado) {
 if ($ubicacionId) {
     $sql .= ' AND e.ubicacion_id = ?';
     $params[] = $ubicacionId;
+}
+if ($etiqueta === '1' || $etiqueta === '0') {
+    $sql .= ' AND e.etiqueta_impresa = ?';
+    $params[] = (int) $etiqueta;
 }
 if ($q !== '') {
     $sql .= ' AND (e.codigo LIKE ? OR e.marca LIKE ? OR e.modelo LIKE ? OR e.numero_serie LIKE ? OR e.asignado_a LIKE ?)';
@@ -54,6 +59,7 @@ render('equipos/index', [
         'categoria_id' => $categoriaId,
         'estado' => $estado,
         'ubicacion_id' => $ubicacionId,
+        'etiqueta' => $etiqueta,
         'q' => $q,
     ],
 ]);
