@@ -52,4 +52,5 @@ render('etiquetas/imprimir', [
     'layout' => 'print',
     'equipos' => $equipos,
     'appName' => $config['app_name'],
+    'orgName' => $config['org_name'] ?? 'Liceo Experimental UMAG',
 ]);

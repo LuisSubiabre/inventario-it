@@ -5,7 +5,7 @@
 ?>
 <div class="page-header">
     <div>
-        <h1 class="h3 mb-1">Etiquetas de inventario</h1>
+        <h1 class="h3 mb-1">Etiquetas de inventario.</h1>
         <p class="text-muted mb-0">Selecciona equipos para generar códigos e imprimir etiquetas.</p>
     </div>
     <a class="btn btn-outline-secondary" href="/equipos">Volver a equipos</a>
@@ -16,16 +16,18 @@
         <form method="get" class="row g-3 align-items-end">
             <div class="col-md-4">
                 <label class="form-label" for="q">Buscar</label>
-                <input class="form-control" type="text" id="q" name="q" value="<?= e($filters['q']) ?>" placeholder="Código, marca, modelo...">
+                <input class="form-control" type="text" id="q" name="q" value="<?= e($filters['q']) ?>"
+                    placeholder="Código, marca, modelo...">
             </div>
             <div class="col-md-3">
                 <label class="form-label" for="categoria_id">Categoría</label>
                 <select class="form-select" id="categoria_id" name="categoria_id">
                     <option value="">Todas</option>
                     <?php foreach ($categorias as $cat): ?>
-                        <option value="<?= (int) $cat['id'] ?>" <?= (int) $filters['categoria_id'] === (int) $cat['id'] ? 'selected' : '' ?>>
-                            <?= e($cat['nombre']) ?>
-                        </option>
+                    <option value="<?= (int) $cat['id'] ?>"
+                        <?= (int) $filters['categoria_id'] === (int) $cat['id'] ? 'selected' : '' ?>>
+                        <?= e($cat['nombre']) ?>
+                    </option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -34,9 +36,9 @@
                 <select class="form-select" id="estado" name="estado">
                     <option value="">Todos</option>
                     <?php foreach (['disponible', 'asignado', 'reparacion', 'baja'] as $estado): ?>
-                        <option value="<?= $estado ?>" <?= $filters['estado'] === $estado ? 'selected' : '' ?>>
-                            <?= e(estado_label($estado)) ?>
-                        </option>
+                    <option value="<?= $estado ?>" <?= $filters['estado'] === $estado ? 'selected' : '' ?>>
+                        <?= e(estado_label($estado)) ?>
+                    </option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -64,41 +66,39 @@
         </div>
         <div class="card-body p-0">
             <?php if (!$equipos): ?>
-                <p class="text-muted p-3 mb-0">No hay equipos con esos filtros.</p>
+            <p class="text-muted p-3 mb-0">No hay equipos con esos filtros.</p>
             <?php else: ?>
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead>
-                            <tr>
-                                <th style="width:48px"></th>
-                                <th>Código</th>
-                                <th>Categoría</th>
-                                <th>Equipo</th>
-                                <th>Serie</th>
-                                <th>Estado</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($equipos as $item): ?>
-                                <tr>
-                                    <td>
-                                        <input
-                                            class="form-check-input equipo-check"
-                                            type="checkbox"
-                                            name="ids[]"
-                                            value="<?= (int) $item['id'] ?>"
-                                        >
-                                    </td>
-                                    <td class="fw-semibold"><?= e($item['codigo']) ?></td>
-                                    <td><?= e($item['categoria']) ?></td>
-                                    <td><?= e(trim(($item['marca'] ?? '') . ' ' . ($item['modelo'] ?? '')) ?: '—') ?></td>
-                                    <td><?= e($item['numero_serie'] ?? '—') ?></td>
-                                    <td><span class="badge <?= estado_badge_class($item['estado']) ?>"><?= e(estado_label($item['estado'])) ?></span></td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width:48px"></th>
+                            <th>Código</th>
+                            <th>Categoría</th>
+                            <th>Equipo</th>
+                            <th>Serie</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($equipos as $item): ?>
+                        <tr>
+                            <td>
+                                <input class="form-check-input equipo-check" type="checkbox" name="ids[]"
+                                    value="<?= (int) $item['id'] ?>">
+                            </td>
+                            <td class="fw-semibold"><?= e($item['codigo']) ?></td>
+                            <td><?= e($item['categoria']) ?></td>
+                            <td><?= e(trim(($item['marca'] ?? '') . ' ' . ($item['modelo'] ?? '')) ?: '—') ?></td>
+                            <td><?= e($item['numero_serie'] ?? '—') ?></td>
+                            <td><span
+                                    class="badge <?= estado_badge_class($item['estado']) ?>"><?= e(estado_label($item['estado'])) ?></span>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
             <?php endif; ?>
         </div>
     </div>

@@ -15,7 +15,5 @@
 </head>
 <body class="print-body">
     <?= $content ?>
-    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-    <script src="/public/js/labels.js"></script>
 </body>
 </html>

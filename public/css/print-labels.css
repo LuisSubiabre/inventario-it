@@ -24,15 +24,25 @@
   background: #fff;
   border: 1px solid #222;
   border-radius: 6px;
-  padding: 10px 12px;
+  padding: 12px;
   text-align: center;
   break-inside: avoid;
   page-break-inside: avoid;
-  min-height: 150px;
+  min-height: 210px;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  align-items: center;
   gap: 4px;
+}
+
+.label-org {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #111;
+  line-height: 1.2;
 }
 
 .label-brand {
@@ -42,15 +52,21 @@
   color: #555;
 }
 
-.label-barcode {
-  width: 100%;
-  max-width: 190px;
-  height: 48px;
-  margin: 2px auto;
+.label-qr {
+  width: 96px;
+  height: 96px;
+  margin: 4px auto 2px;
+  line-height: 0;
+}
+
+.label-qr svg {
+  width: 96px;
+  height: 96px;
+  display: block;
 }
 
 .label-code {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1.1;

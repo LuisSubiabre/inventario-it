@@ -1,6 +1,7 @@
 <?php
 /** @var array $equipos */
 /** @var string $appName */
+/** @var string $orgName */
 ?>
 <div class="no-print toolbar">
     <div class="container py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -18,11 +19,14 @@
     <?php foreach ($equipos as $item): ?>
         <?php
         $nombre = trim(($item['marca'] ?? '') . ' ' . ($item['modelo'] ?? ''));
-        $barcodeValue = preg_replace('/[^A-Za-z0-9\-]/', '', (string) $item['codigo']) ?: ('EQ' . $item['id']);
+        $qrValue = (string) $item['codigo'];
         ?>
         <div class="label-card">
+            <div class="label-org"><?= e($orgName) ?></div>
             <div class="label-brand"><?= e($appName) ?></div>
-            <svg class="label-barcode" data-codigo="<?= e($barcodeValue) ?>"></svg>
+            <div class="label-qr" aria-label="QR <?= e($qrValue) ?>">
+                <?= qr_svg($qrValue, 96) ?>
+            </div>
             <div class="label-code"><?= e($item['codigo']) ?></div>
             <div class="label-name"><?= e($nombre !== '' ? $nombre : $item['categoria']) ?></div>
             <div class="label-meta">

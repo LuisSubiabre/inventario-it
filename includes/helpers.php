@@ -183,6 +183,34 @@ function siguiente_codigo_equipo(PDO $pdo, int $categoriaId): string
     return sprintf('%s-%03d', $prefijo, $siguiente);
 }
 
+/**
+ * Genera un QR en SVG listo para incrustar en HTML (sin JS).
+ */
+function qr_svg(string $texto, int $size = 96): string
+{
+    require_once __DIR__ . '/../vendor/autoload.php';
+
+    $renderer = new BaconQrCode\Renderer\ImageRenderer(
+        new BaconQrCode\Renderer\RendererStyle\RendererStyle($size, 0),
+        new BaconQrCode\Renderer\Image\SvgImageBackEnd()
+    );
+    $writer = new BaconQrCode\Writer($renderer);
+    $svg = $writer->writeString($texto);
+
+    // Quitar declaración XML si viene al inicio (rompe el HTML embebido).
+    if (str_starts_with($svg, '<' . '?xml')) {
+        $end = strpos($svg, '>' . "\n");
+        if ($end === false) {
+            $end = strpos($svg, '>');
+        }
+        if ($end !== false) {
+            $svg = ltrim(substr($svg, $end + 1));
+        }
+    }
+
+    return $svg;
+}
+
 function post_string(string $key, string $default = ''): string
 {
     return trim((string) ($_POST[$key] ?? $default));

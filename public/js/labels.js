@@ -46,24 +46,4 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Página de impresión: generar códigos de barras
-  if (typeof JsBarcode !== 'undefined') {
-    document.querySelectorAll('.label-barcode').forEach((svg) => {
-      const codigo = svg.getAttribute('data-codigo');
-      if (!codigo) {
-        return;
-      }
-      try {
-        JsBarcode(svg, codigo, {
-          format: 'CODE128',
-          displayValue: false,
-          margin: 0,
-          height: 42,
-          width: 1.6,
-        });
-      } catch (e) {
-        svg.style.display = 'none';
-      }
-    });
-  }
 });
