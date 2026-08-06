@@ -17,6 +17,7 @@
             'ubicacion_id' => $filters['ubicacion_id'] ?? '',
         ], static fn ($v) => $v !== null && $v !== ''))) ?>">Exportar PDF</a>
         <?php if (can_write()): ?>
+            <a class="btn btn-outline-secondary" href="/etiquetas">Imprimir etiquetas</a>
             <a class="btn btn-primary" href="/equipos/crear">Nuevo equipo</a>
         <?php endif; ?>
     </div>

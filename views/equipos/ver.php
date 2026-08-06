@@ -9,6 +9,9 @@
     </div>
     <div class="d-flex gap-2 flex-wrap">
         <a class="btn btn-outline-dark" href="/export/equipo?id=<?= (int) $equipo['id'] ?>">Exportar PDF</a>
+        <?php if (can_write()): ?>
+            <a class="btn btn-outline-dark" href="/etiquetas/imprimir?id=<?= (int) $equipo['id'] ?>" target="_blank">Imprimir etiqueta</a>
+        <?php endif; ?>
         <?php if (can_write() && $equipo['estado'] === 'asignado'): ?>
             <a class="btn btn-warning" href="/equipos/devolver?id=<?= (int) $equipo['id'] ?>">Registrar devolución</a>
         <?php endif; ?>
