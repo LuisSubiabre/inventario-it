@@ -86,6 +86,45 @@
   color: #666;
 }
 
+/* Etiquetas pequeñas de audio (sin QR) */
+.labels-sheet-sm {
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+  max-width: 960px;
+}
+
+.label-card-sm {
+  min-height: 88px;
+  padding: 6px 8px;
+  gap: 2px;
+  border-radius: 4px;
+}
+
+.label-card-sm .label-org {
+  font-size: 7px;
+  letter-spacing: 0.03em;
+}
+
+.label-card-sm .label-brand {
+  font-size: 7px;
+  letter-spacing: 0.04em;
+}
+
+.label-card-sm .label-code {
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.label-card-sm .label-name {
+  font-size: 9px;
+  line-height: 1.2;
+}
+
+.label-card-sm .label-meta {
+  font-size: 8px;
+  gap: 4px;
+}
+
 @media print {
   .no-print {
     display: none !important;
@@ -102,7 +141,13 @@
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .label-card {
+  .labels-sheet-sm {
+    gap: 6px;
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .label-card,
+  .label-card-sm {
     border-radius: 0;
   }
 }

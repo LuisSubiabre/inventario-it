@@ -11,6 +11,9 @@
         <?php if (can('exportar.pdf')): ?>
             <a class="btn btn-outline-dark" href="/export/audio-item?id=<?= (int) $item['id'] ?>">Exportar PDF</a>
         <?php endif; ?>
+        <?php if (can('etiquetas.imprimir')): ?>
+            <a class="btn btn-outline-dark" href="/etiquetas/imprimir-audio?id=<?= (int) $item['id'] ?>" target="_blank">Imprimir etiqueta</a>
+        <?php endif; ?>
         <?php if (can('audio.devolver') && $item['estado'] === 'asignado'): ?>
             <a class="btn btn-warning" href="/audio/devolver?id=<?= (int) $item['id'] ?>">Registrar devolución</a>
         <?php endif; ?>

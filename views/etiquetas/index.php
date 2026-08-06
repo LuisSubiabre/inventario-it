@@ -5,11 +5,20 @@
 ?>
 <div class="page-header">
     <div>
-        <h1 class="h3 mb-1">Etiquetas de inventario.</h1>
-        <p class="text-muted mb-0">Selecciona equipos para generar códigos e imprimir etiquetas.</p>
+        <h1 class="h3 mb-1">Etiquetas de inventario</h1>
+        <p class="text-muted mb-0">Selecciona equipos IT para imprimir etiquetas con código QR.</p>
     </div>
     <a class="btn btn-outline-secondary" href="/equipos">Volver a equipos</a>
 </div>
+
+<ul class="nav nav-pills mb-3 gap-2">
+    <li class="nav-item">
+        <a class="nav-link active" href="/etiquetas">Equipos IT (con QR)</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="/etiquetas/audio">Audio (pequeñas)</a>
+    </li>
+</ul>
 
 <div class="card mb-3">
     <div class="card-body">
@@ -52,7 +61,7 @@
     </div>
 </div>
 
-<form method="get" action="/etiquetas/imprimir" id="formEtiquetas" target="_blank">
+<form method="get" action="/etiquetas/imprimir" id="formEtiquetas" data-print-url="/etiquetas/imprimir" target="_blank">
     <div class="card">
         <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div class="form-check mb-0">
@@ -84,7 +93,7 @@
                         <?php foreach ($equipos as $item): ?>
                         <tr>
                             <td>
-                                <input class="form-check-input equipo-check" type="checkbox" name="ids[]"
+                                <input class="form-check-input label-check" type="checkbox" name="ids[]"
                                     value="<?= (int) $item['id'] ?>">
                             </td>
                             <td class="fw-semibold"><?= e($item['codigo']) ?></td>

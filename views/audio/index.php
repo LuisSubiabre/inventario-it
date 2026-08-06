@@ -27,6 +27,9 @@ $exportBase = '/export/audio' . ($exportQuery !== '' ? '?' . $exportQuery : '');
                 disabled
             >Exportar seleccionados</button>
         <?php endif; ?>
+        <?php if (can('etiquetas.imprimir')): ?>
+            <a class="btn btn-outline-secondary" href="/etiquetas/audio">Imprimir etiquetas</a>
+        <?php endif; ?>
         <?php if (can('audio.crear')): ?>
             <a class="btn btn-primary" href="/audio/crear">Nuevo ítem</a>
         <?php endif; ?>

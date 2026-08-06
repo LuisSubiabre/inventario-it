@@ -1,10 +1,14 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // Página de selección
+  const form = document.getElementById('formEtiquetas');
+  if (!form) {
+    return;
+  }
+
   const selectAll = document.getElementById('selectAll');
-  const checks = Array.from(document.querySelectorAll('.equipo-check'));
+  const checks = Array.from(document.querySelectorAll('.label-check, .equipo-check'));
   const countEl = document.getElementById('selectedCount');
   const btnImprimir = document.getElementById('btnImprimir');
-  const form = document.getElementById('formEtiquetas');
+  const printUrl = form.getAttribute('data-print-url') || form.getAttribute('action') || '/etiquetas/imprimir';
 
   function updateSelection() {
     if (!countEl || !btnImprimir) {
@@ -31,19 +35,15 @@ document.addEventListener('DOMContentLoaded', () => {
   checks.forEach((c) => c.addEventListener('change', updateSelection));
   updateSelection();
 
-  if (form) {
-    form.addEventListener('submit', (event) => {
-      const selectedIds = checks.filter((c) => c.checked).map((c) => c.value);
-      if (!selectedIds.length) {
-        event.preventDefault();
-        return;
-      }
-
-      // Convertir ids[] a ?ids=1,2,3 para URL limpia de impresión
+  form.addEventListener('submit', (event) => {
+    const selectedIds = checks.filter((c) => c.checked).map((c) => c.value);
+    if (!selectedIds.length) {
       event.preventDefault();
-      const url = '/etiquetas/imprimir?ids=' + encodeURIComponent(selectedIds.join(','));
-      window.open(url, '_blank');
-    });
-  }
+      return;
+    }
 
+    event.preventDefault();
+    const url = printUrl + (printUrl.includes('?') ? '&' : '?') + 'ids=' + encodeURIComponent(selectedIds.join(','));
+    window.open(url, '_blank');
+  });
 });
