@@ -12,7 +12,7 @@ require_once __DIR__ . '/flash.php';
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/auth.php';
 
-$publicScripts = ['login.php'];
+$publicScripts = ['login.php', 'consulta.php'];
 $script = basename($_SERVER['SCRIPT_NAME'] ?? '');
 
 if (!in_array($script, $publicScripts, true)) {

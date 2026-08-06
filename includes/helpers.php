@@ -18,6 +18,7 @@ function render(string $view, array $data = []): void
     $config = require __DIR__ . '/config.php';
     $title = $data['title'] ?? $config['app_name'];
     $appName = $config['app_name'];
+    $orgName = $config['org_name'] ?? '';
     $layout = $data['layout'] ?? 'base';
     $currentUser = current_user();
 
@@ -229,6 +230,45 @@ function preview_proximo_codigo(PDO $pdo, string $tabla, string $prefijo): strin
     }
 
     return sprintf('%s-%03d', $prefijo, $siguiente);
+}
+
+function app_base_url(): string
+{
+    static $base = null;
+    if ($base !== null) {
+        return $base;
+    }
+
+    $config = require __DIR__ . '/config.php';
+    $configured = rtrim((string) ($config['base_url'] ?? ''), '/');
+    if ($configured !== '') {
+        $base = $configured;
+        return $base;
+    }
+
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || ((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    $scheme = $https ? 'https' : 'http';
+    $host = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
+    $base = $scheme . '://' . $host;
+
+    return $base;
+}
+
+/**
+ * URL pública del ítem para códigos QR (datos siempre actualizados al escanear).
+ */
+function qr_url_inventario(string $codigo): string
+{
+    $codigo = trim($codigo);
+    return app_base_url() . '/i/' . rawurlencode($codigo);
+}
+
+/** @deprecated Usa qr_url_inventario() */
+function qr_payload_inventario(string $codigo, ?string $ubicacion = null): string
+{
+    unset($ubicacion);
+    return qr_url_inventario($codigo);
 }
 
 /**

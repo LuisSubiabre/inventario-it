@@ -10,6 +10,8 @@ RewriteRule ^vendor/ - [F,L]
 # Redirigir secciones al index
 RewriteRule ^login$ login.php [L]
 RewriteRule ^logout$ logout.php [L]
+# Consulta pública por código (QR): /i/NB-001
+RewriteRule ^i/(.+)$ consulta.php?c=$1 [L,QSA]
 RewriteRule ^export/equipos$ export/equipos.php [L]
 RewriteRule ^export/insumos$ export/insumos.php [L]
 RewriteRule ^export/equipo$ export/equipo.php [L]
