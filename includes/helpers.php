@@ -13,12 +13,23 @@ function redirect(string $path): never
     exit;
 }
 
+function app_config(): array
+{
+    static $config = null;
+    if (!is_array($config)) {
+        $loaded = require __DIR__ . '/config.php';
+        $config = is_array($loaded) ? $loaded : [];
+    }
+
+    return $config;
+}
+
 function render(string $view, array $data = []): void
 {
-    $config = require __DIR__ . '/config.php';
-    $title = $data['title'] ?? $config['app_name'];
-    $appName = $config['app_name'];
-    $orgName = $config['org_name'] ?? '';
+    $config = app_config();
+    $title = $data['title'] ?? ($config['app_name'] ?? 'Inventario');
+    $appName = $data['appName'] ?? ($config['app_name'] ?? 'Inventario IT');
+    $orgName = $data['orgName'] ?? ($config['org_name'] ?? 'Liceo Experimental Umag');
     $layout = $data['layout'] ?? 'base';
     $currentUser = current_user();
 

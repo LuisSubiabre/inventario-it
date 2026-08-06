@@ -38,12 +38,10 @@ if (!$items) {
     redirect('/etiquetas/audio');
 }
 
-$config = require __DIR__ . '/../includes/config.php';
-
 render('etiquetas/imprimir-audio', [
     'title' => 'Imprimir etiquetas de audio',
     'layout' => 'print',
     'items' => $items,
-    'appName' => $config['app_name'],
-    'orgName' => $config['org_name'] ?? 'Liceo Experimental UMAG',
+    'appName' => app_config()['app_name'] ?? 'Inventario IT',
+    'orgName' => 'Liceo Experimental Umag',
 ]);

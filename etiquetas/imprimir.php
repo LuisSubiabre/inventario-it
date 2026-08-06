@@ -45,12 +45,10 @@ if (!$equipos) {
     redirect('/etiquetas');
 }
 
-$config = require __DIR__ . '/../includes/config.php';
-
 render('etiquetas/imprimir', [
     'title' => 'Imprimir etiquetas',
     'layout' => 'print',
     'equipos' => $equipos,
-    'appName' => $config['app_name'],
-    'orgName' => $config['org_name'] ?? 'Liceo Experimental UMAG',
+    'appName' => app_config()['app_name'] ?? 'Inventario IT',
+    'orgName' => 'Liceo Experimental Umag',
 ]);

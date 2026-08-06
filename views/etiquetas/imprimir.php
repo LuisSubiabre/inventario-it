@@ -2,6 +2,8 @@
 /** @var array $equipos */
 /** @var string $appName */
 /** @var string $orgName */
+$orgName = trim((string) ($orgName ?? '')) ?: 'Liceo Experimental Umag';
+$appName = trim((string) ($appName ?? '')) ?: 'Inventario IT';
 ?>
 <div class="no-print toolbar">
     <div class="container py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -22,7 +24,7 @@
         $qrValue = qr_url_inventario((string) $item['codigo']);
         ?>
         <div class="label-card">
-            <div class="label-org"><?= e($orgName) ?></div>
+            <div class="label-org">Liceo Experimental Umag</div>
             <div class="label-brand"><?= e($appName) ?></div>
             <div class="label-qr" aria-label="QR <?= e($item['codigo']) ?>">
                 <?= qr_svg($qrValue, 96) ?>

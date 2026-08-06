@@ -5,7 +5,7 @@
 ?>
 <div class="page-header">
     <div>
-        <h1 class="h3 mb-1">Etiquetas de inventario</h1>
+        <h1 class="h3 mb-1">Etiquetas de inventario1</h1>
         <p class="text-muted mb-0">Selecciona equipos IT para imprimir etiquetas con código QR.</p>
     </div>
     <a class="btn btn-outline-secondary" href="/equipos">Volver a equipos</a>
