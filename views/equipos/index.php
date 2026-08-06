@@ -10,14 +10,18 @@
         <p class="text-muted mb-0">Inventario de notebooks, proyectores, impresoras y más.</p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
-        <a class="btn btn-outline-dark" href="/export/equipos?<?= e(http_build_query(array_filter([
-            'q' => $filters['q'] ?? '',
-            'categoria_id' => $filters['categoria_id'] ?? '',
-            'estado' => $filters['estado'] ?? '',
-            'ubicacion_id' => $filters['ubicacion_id'] ?? '',
-        ], static fn ($v) => $v !== null && $v !== ''))) ?>">Exportar PDF</a>
-        <?php if (can_write()): ?>
+        <?php if (can('exportar.pdf')): ?>
+            <a class="btn btn-outline-dark" href="/export/equipos?<?= e(http_build_query(array_filter([
+                'q' => $filters['q'] ?? '',
+                'categoria_id' => $filters['categoria_id'] ?? '',
+                'estado' => $filters['estado'] ?? '',
+                'ubicacion_id' => $filters['ubicacion_id'] ?? '',
+            ], static fn ($v) => $v !== null && $v !== ''))) ?>">Exportar PDF</a>
+        <?php endif; ?>
+        <?php if (can('etiquetas.imprimir')): ?>
             <a class="btn btn-outline-secondary" href="/etiquetas">Imprimir etiquetas</a>
+        <?php endif; ?>
+        <?php if (can('equipos.crear')): ?>
             <a class="btn btn-primary" href="/equipos/crear">Nuevo equipo</a>
         <?php endif; ?>
     </div>
@@ -105,10 +109,10 @@
                                 <td>
                                     <div class="d-flex gap-1 flex-wrap">
                                         <a class="btn btn-sm btn-outline-primary" href="/equipos/ver?id=<?= (int) $item['id'] ?>">Ver</a>
-                                        <?php if (can_write() && $item['estado'] === 'asignado'): ?>
+                                        <?php if (can('equipos.devolver') && $item['estado'] === 'asignado'): ?>
                                             <a class="btn btn-sm btn-outline-warning" href="/equipos/devolver?id=<?= (int) $item['id'] ?>">Devolver</a>
                                         <?php endif; ?>
-                                        <?php if (can_write()): ?>
+                                        <?php if (can('equipos.editar')): ?>
                                             <a class="btn btn-sm btn-outline-secondary" href="/equipos/editar?id=<?= (int) $item['id'] ?>">Editar</a>
                                         <?php endif; ?>
                                     </div>

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/bootstrap.php';
 
-require_write();
+require_permission('equipos.eliminar');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect('/equipos');

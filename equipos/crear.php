@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/bootstrap.php';
 
-require_write();
+require_permission('equipos.crear');
 
 $pdo = db();
 $categorias = $pdo->query("SELECT id, nombre FROM categorias WHERE tipo = 'equipo' ORDER BY nombre")->fetchAll();

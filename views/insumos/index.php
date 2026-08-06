@@ -9,12 +9,14 @@
         <p class="text-muted mb-0">Toner, cables y otros consumibles por cantidad.</p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
-        <a class="btn btn-outline-dark" href="/export/insumos?<?= e(http_build_query(array_filter([
-            'q' => $filters['q'] ?? '',
-            'categoria_id' => $filters['categoria_id'] ?? '',
-            'bajo' => !empty($filters['bajo']) ? '1' : '',
-        ], static fn ($v) => $v !== null && $v !== ''))) ?>">Exportar PDF</a>
-        <?php if (can_write()): ?>
+        <?php if (can('exportar.pdf')): ?>
+            <a class="btn btn-outline-dark" href="/export/insumos?<?= e(http_build_query(array_filter([
+                'q' => $filters['q'] ?? '',
+                'categoria_id' => $filters['categoria_id'] ?? '',
+                'bajo' => !empty($filters['bajo']) ? '1' : '',
+            ], static fn ($v) => $v !== null && $v !== ''))) ?>">Exportar PDF</a>
+        <?php endif; ?>
+        <?php if (can('insumos.crear')): ?>
             <a class="btn btn-primary" href="/insumos/crear">Nuevo insumo</a>
         <?php endif; ?>
     </div>
@@ -86,10 +88,14 @@
                                 </td>
                                 <td><?= (int) $item['stock_minimo'] ?></td>
                                 <td>
-                                    <?php if (can_write()): ?>
+                                    <?php if (can_any(['insumos.ajustar', 'insumos.editar'])): ?>
                                         <div class="d-flex gap-1">
-                                            <a class="btn btn-sm btn-primary" href="/insumos/ajustar?id=<?= (int) $item['id'] ?>">Ajustar</a>
-                                            <a class="btn btn-sm btn-outline-secondary" href="/insumos/editar?id=<?= (int) $item['id'] ?>">Editar</a>
+                                            <?php if (can('insumos.ajustar')): ?>
+                                                <a class="btn btn-sm btn-primary" href="/insumos/ajustar?id=<?= (int) $item['id'] ?>">Ajustar</a>
+                                            <?php endif; ?>
+                                            <?php if (can('insumos.editar')): ?>
+                                                <a class="btn btn-sm btn-outline-secondary" href="/insumos/editar?id=<?= (int) $item['id'] ?>">Editar</a>
+                                            <?php endif; ?>
                                         </div>
                                     <?php endif; ?>
                                 </td>

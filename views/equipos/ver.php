@@ -8,14 +8,16 @@
         <p class="text-muted mb-0"><?= e(trim(($equipo['marca'] ?? '') . ' ' . ($equipo['modelo'] ?? '')) ?: 'Detalle del equipo') ?></p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
-        <a class="btn btn-outline-dark" href="/export/equipo?id=<?= (int) $equipo['id'] ?>">Exportar PDF</a>
-        <?php if (can_write()): ?>
+        <?php if (can('exportar.pdf')): ?>
+            <a class="btn btn-outline-dark" href="/export/equipo?id=<?= (int) $equipo['id'] ?>">Exportar PDF</a>
+        <?php endif; ?>
+        <?php if (can('etiquetas.imprimir')): ?>
             <a class="btn btn-outline-dark" href="/etiquetas/imprimir?id=<?= (int) $equipo['id'] ?>" target="_blank">Imprimir etiqueta</a>
         <?php endif; ?>
-        <?php if (can_write() && $equipo['estado'] === 'asignado'): ?>
+        <?php if (can('equipos.devolver') && $equipo['estado'] === 'asignado'): ?>
             <a class="btn btn-warning" href="/equipos/devolver?id=<?= (int) $equipo['id'] ?>">Registrar devolución</a>
         <?php endif; ?>
-        <?php if (can_write()): ?>
+        <?php if (can('equipos.editar')): ?>
             <a class="btn btn-primary" href="/equipos/editar?id=<?= (int) $equipo['id'] ?>">Editar</a>
         <?php endif; ?>
         <a class="btn btn-outline-secondary" href="/equipos">Volver</a>
@@ -35,7 +37,7 @@
             </tbody>
         </table>
 
-        <?php if (can_write()): ?>
+        <?php if (can('equipos.eliminar')): ?>
             <button
                 type="button"
                 class="btn btn-danger"

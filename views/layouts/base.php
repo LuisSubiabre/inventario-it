@@ -28,14 +28,17 @@ $flash = flash_get();
                     <li class="nav-item"><a class="nav-link <?= nav_active('/insumos') ?>" href="/insumos">Insumos</a></li>
                     <li class="nav-item"><a class="nav-link <?= nav_active('/categorias') ?>" href="/categorias">Categorías</a></li>
                     <li class="nav-item"><a class="nav-link <?= nav_active('/ubicaciones') ?>" href="/ubicaciones">Ubicaciones</a></li>
-                    <?php if (can_write()): ?>
+                    <?php if (can('etiquetas.imprimir')): ?>
                         <li class="nav-item"><a class="nav-link <?= nav_active('/etiquetas') ?>" href="/etiquetas">Etiquetas</a></li>
+                    <?php endif; ?>
+                    <?php if (is_admin()): ?>
+                        <li class="nav-item"><a class="nav-link <?= nav_active('/usuarios') ?>" href="/usuarios">Usuarios</a></li>
                     <?php endif; ?>
                 </ul>
                 <?php if ($currentUser): ?>
                     <div class="d-flex align-items-center gap-2 text-white-50">
                         <span class="small text-white"><?= e($currentUser['nombre']) ?></span>
-                        <span class="badge text-bg-secondary"><?= e($currentUser['rol'] === 'admin' ? 'Admin' : 'Solo lectura') ?></span>
+                        <span class="badge text-bg-secondary"><?= e(role_label($currentUser['rol'])) ?></span>
                         <a class="btn btn-outline-light btn-sm" href="/logout">Salir</a>
                     </div>
                 <?php endif; ?>

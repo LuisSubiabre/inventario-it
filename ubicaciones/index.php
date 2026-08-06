@@ -8,7 +8,7 @@ $pdo = db();
 $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    require_write();
+    require_permission('ubicaciones.gestionar');
     $action = post_string('action');
 
     if ($action === 'create') {

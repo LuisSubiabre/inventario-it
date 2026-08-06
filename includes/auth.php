@@ -2,6 +2,34 @@
 
 declare(strict_types=1);
 
+function available_permissions(): array
+{
+    return [
+        'equipos.crear' => 'Crear equipos',
+        'equipos.editar' => 'Editar equipos',
+        'equipos.eliminar' => 'Eliminar equipos',
+        'equipos.devolver' => 'Registrar devoluciones',
+        'insumos.crear' => 'Crear insumos',
+        'insumos.editar' => 'Editar insumos',
+        'insumos.eliminar' => 'Eliminar insumos',
+        'insumos.ajustar' => 'Ajustar stock de insumos',
+        'categorias.gestionar' => 'Gestionar categorías',
+        'ubicaciones.gestionar' => 'Gestionar ubicaciones',
+        'etiquetas.imprimir' => 'Imprimir etiquetas',
+        'exportar.pdf' => 'Exportar a PDF',
+    ];
+}
+
+function permission_groups(): array
+{
+    return [
+        'Equipos' => ['equipos.crear', 'equipos.editar', 'equipos.eliminar', 'equipos.devolver'],
+        'Insumos' => ['insumos.crear', 'insumos.editar', 'insumos.eliminar', 'insumos.ajustar'],
+        'Catálogos' => ['categorias.gestionar', 'ubicaciones.gestionar'],
+        'Otros' => ['etiquetas.imprimir', 'exportar.pdf'],
+    ];
+}
+
 function is_logged_in(): bool
 {
     return isset($_SESSION['user_id']);
@@ -17,23 +45,89 @@ function current_user(): ?array
         'id' => (int) $_SESSION['user_id'],
         'nombre' => (string) ($_SESSION['user_nombre'] ?? ''),
         'usuario' => (string) ($_SESSION['user_usuario'] ?? ''),
-        'rol' => (string) ($_SESSION['user_rol'] ?? 'visor'),
+        'rol' => (string) ($_SESSION['user_rol'] ?? 'usuario'),
+        'permisos' => $_SESSION['user_permisos'] ?? [],
     ];
 }
 
 function user_role(): string
 {
-    return current_user()['rol'] ?? 'visor';
+    return current_user()['rol'] ?? 'usuario';
 }
 
-function can_write(): bool
+function is_admin(): bool
 {
     return user_role() === 'admin';
 }
 
-function is_visor(): bool
+function user_permissions(): array
 {
-    return user_role() === 'visor';
+    if (is_admin()) {
+        return array_keys(available_permissions());
+    }
+
+    $perms = $_SESSION['user_permisos'] ?? [];
+    return is_array($perms) ? $perms : [];
+}
+
+function can(string $permission): bool
+{
+    if (!is_logged_in()) {
+        return false;
+    }
+
+    if (is_admin()) {
+        return true;
+    }
+
+    return in_array($permission, user_permissions(), true);
+}
+
+function can_any(array $permissions): bool
+{
+    foreach ($permissions as $permission) {
+        if (can($permission)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/** Compatibilidad: tiene alguna acción de escritura (no solo exportar). */
+function can_write(): bool
+{
+    return can_any([
+        'equipos.crear',
+        'equipos.editar',
+        'equipos.eliminar',
+        'equipos.devolver',
+        'insumos.crear',
+        'insumos.editar',
+        'insumos.eliminar',
+        'insumos.ajustar',
+        'categorias.gestionar',
+        'ubicaciones.gestionar',
+        'etiquetas.imprimir',
+    ]);
+}
+
+function decode_permisos(mixed $raw): array
+{
+    if (is_array($raw)) {
+        return array_values(array_intersect(array_keys(available_permissions()), $raw));
+    }
+
+    if (!is_string($raw) || $raw === '') {
+        return [];
+    }
+
+    $decoded = json_decode($raw, true);
+    if (!is_array($decoded)) {
+        return [];
+    }
+
+    return array_values(array_intersect(array_keys(available_permissions()), $decoded));
 }
 
 function require_login(): void
@@ -51,6 +145,31 @@ function require_login(): void
     redirect('/login');
 }
 
+function require_permission(string $permission): void
+{
+    require_login();
+
+    if (can($permission)) {
+        return;
+    }
+
+    flash_set('error', 'No tienes permiso para realizar esta acción.');
+    redirect('/');
+}
+
+function require_admin(): void
+{
+    require_login();
+
+    if (is_admin()) {
+        return;
+    }
+
+    flash_set('error', 'Solo un administrador puede gestionar usuarios.');
+    redirect('/');
+}
+
+/** @deprecated Usa require_permission() */
 function require_write(): void
 {
     require_login();
@@ -59,13 +178,13 @@ function require_write(): void
         return;
     }
 
-    flash_set('error', 'Tu usuario solo tiene permisos de consulta.');
+    flash_set('error', 'No tienes permiso para modificar datos.');
     redirect('/');
 }
 
 function attempt_login(string $usuario, string $password): bool
 {
-    $stmt = db()->prepare('SELECT id, nombre, usuario, password_hash, rol FROM usuarios WHERE usuario = ? LIMIT 1');
+    $stmt = db()->prepare('SELECT id, nombre, usuario, password_hash, rol, permisos FROM usuarios WHERE usuario = ? LIMIT 1');
     $stmt->execute([$usuario]);
     $user = $stmt->fetch();
 
@@ -73,11 +192,21 @@ function attempt_login(string $usuario, string $password): bool
         return false;
     }
 
+    $rol = $user['rol'] ?? 'usuario';
+    // Compatibilidad si aún existe 'visor' en datos viejos
+    if ($rol === 'visor') {
+        $rol = 'usuario';
+        $permisos = ['exportar.pdf'];
+    } else {
+        $permisos = $rol === 'admin' ? [] : decode_permisos($user['permisos'] ?? null);
+    }
+
     session_regenerate_id(true);
     $_SESSION['user_id'] = (int) $user['id'];
     $_SESSION['user_nombre'] = $user['nombre'];
     $_SESSION['user_usuario'] = $user['usuario'];
-    $_SESSION['user_rol'] = $user['rol'] ?? 'admin';
+    $_SESSION['user_rol'] = $rol;
+    $_SESSION['user_permisos'] = $permisos;
 
     return true;
 }
@@ -100,4 +229,19 @@ function logout_user(): void
     }
 
     session_destroy();
+}
+
+function role_label(string $rol): string
+{
+    return match ($rol) {
+        'admin' => 'Administrador',
+        'usuario' => 'Usuario',
+        'visor' => 'Solo lectura',
+        default => $rol,
+    };
+}
+
+function count_admins(): int
+{
+    return (int) db()->query("SELECT COUNT(*) FROM usuarios WHERE rol = 'admin'")->fetchColumn();
 }

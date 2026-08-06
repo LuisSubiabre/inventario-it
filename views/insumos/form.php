@@ -67,7 +67,7 @@
 
             <div class="d-flex gap-2 mt-4">
                 <button class="btn btn-primary" type="submit"><?= $isEdit ? 'Guardar cambios' : 'Crear insumo' ?></button>
-                <?php if ($isEdit): ?>
+                <?php if ($isEdit && can('insumos.eliminar')): ?>
                     <button
                         type="button"
                         class="btn btn-danger"
@@ -84,7 +84,7 @@
             </div>
         </form>
 
-        <?php if ($isEdit): ?>
+        <?php if ($isEdit && can('insumos.eliminar')): ?>
             <form id="delete-form" method="post" action="/insumos/eliminar" class="d-none">
                 <input type="hidden" name="id" value="<?= (int) $insumo['id'] ?>">
             </form>

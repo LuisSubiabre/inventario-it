@@ -21,7 +21,7 @@ $insumosCats = array_values(array_filter($categorias, static fn ($c) => $c['tipo
 <?php endif; ?>
 
 <div class="row g-4">
-    <?php if (can_write()): ?>
+    <?php if (can('categorias.gestionar')): ?>
         <div class="col-lg-4">
             <div class="card shadow-sm">
                 <div class="card-body">
@@ -46,7 +46,7 @@ $insumosCats = array_values(array_filter($categorias, static fn ($c) => $c['tipo
         </div>
     <?php endif; ?>
 
-    <div class="<?= can_write() ? 'col-lg-8' : 'col-12' ?>">
+    <div class="<?= can('categorias.gestionar') ? 'col-lg-8' : 'col-12' ?>">
         <?php if (!$categorias): ?>
             <div class="card shadow-sm">
                 <div class="card-body text-muted">No hay categorías registradas.</div>
@@ -74,7 +74,7 @@ $insumosCats = array_values(array_filter($categorias, static fn ($c) => $c['tipo
                                     <div class="fw-medium"><?= e($cat['nombre']) ?></div>
                                     <span class="badge <?= $grupo['badge'] ?>"><?= e(ucfirst($cat['tipo'])) ?></span>
                                 </div>
-                                <?php if (can_write()): ?>
+                                <?php if (can('categorias.gestionar')): ?>
                                     <div class="catalog-item-actions">
                                         <button
                                             type="button"

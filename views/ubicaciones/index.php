@@ -18,7 +18,7 @@
 <?php endif; ?>
 
 <div class="row g-4">
-    <?php if (can_write()): ?>
+    <?php if (can('ubicaciones.gestionar')): ?>
         <div class="col-lg-4">
             <div class="card shadow-sm">
                 <div class="card-body">
@@ -36,7 +36,7 @@
         </div>
     <?php endif; ?>
 
-    <div class="<?= can_write() ? 'col-lg-8' : 'col-12' ?>">
+    <div class="<?= can('ubicaciones.gestionar') ? 'col-lg-8' : 'col-12' ?>">
         <div class="card shadow-sm">
             <div class="card-header bg-white d-flex justify-content-between align-items-center">
                 <span class="fw-semibold">Listado</span>
@@ -51,7 +51,7 @@
                             <div class="catalog-item-main">
                                 <div class="fw-medium"><?= e($ubi['nombre']) ?></div>
                             </div>
-                            <?php if (can_write()): ?>
+                            <?php if (can('ubicaciones.gestionar')): ?>
                                 <div class="catalog-item-actions">
                                     <button
                                         type="button"
