@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/includes/bootstrap.php';
+
+if (is_logged_in()) {
+    redirect('/');
+}
+
+$errors = [];
+$usuario = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $usuario = post_string('usuario');
+    $password = (string) ($_POST['password'] ?? '');
+
+    if ($usuario === '' || $password === '') {
+        $errors[] = 'Completá usuario y contraseña.';
+    } elseif (!attempt_login($usuario, $password)) {
+        $errors[] = 'Usuario o contraseña incorrectos.';
+    } else {
+        $redirect = $_SESSION['redirect_after_login'] ?? '/';
+        unset($_SESSION['redirect_after_login']);
+        flash_set('success', 'Bienvenido/a.');
+        redirect($redirect);
+    }
+}
+
+render('auth/login', [
+    'title' => 'Iniciar sesión',
+    'layout' => 'auth',
+    'errors' => $errors,
+    'usuario' => $usuario,
+]);

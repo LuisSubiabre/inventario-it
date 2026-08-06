@@ -1,0 +1,23 @@
+FROM php:8.3-apache
+
+RUN docker-php-ext-install pdo pdo_mysql
+
+RUN a2enmod rewrite
+
+RUN sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf
+
+RUN echo "upload_max_filesize = 20M" >> /usr/local/etc/php/php.ini \
+    && echo "post_max_size = 20M" >> /usr/local/etc/php/php.ini \
+    && echo "display_errors = On" >> /usr/local/etc/php/php.ini \
+    && echo "error_reporting = E_ALL" >> /usr/local/etc/php/php.ini
+
+RUN apt-get update && apt-get install -y \
+    libzip-dev \
+    unzip \
+    && docker-php-ext-install zip
+    
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+WORKDIR /var/www/html
+
+# ← SACAR el chown de aquí, no funciona bien con volúmenes montados

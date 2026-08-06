@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+function e(?string $value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function redirect(string $path): never
+{
+    header('Location: ' . $path);
+    exit;
+}
+
+function render(string $view, array $data = []): void
+{
+    $config = require __DIR__ . '/config.php';
+    $title = $data['title'] ?? $config['app_name'];
+    $appName = $config['app_name'];
+    $layout = $data['layout'] ?? 'base';
+    $currentUser = current_user();
+
+    extract($data, EXTR_SKIP);
+
+    ob_start();
+    require __DIR__ . '/../views/' . $view . '.php';
+    $content = ob_get_clean();
+
+    require __DIR__ . '/../views/layouts/' . $layout . '.php';
+}
+
+function current_path(): string
+{
+    $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+    return rtrim($path, '/') ?: '/';
+}
+
+function nav_active(string $prefix): string
+{
+    $path = current_path();
+    if ($prefix === '/') {
+        return $path === '/' ? 'active' : '';
+    }
+
+    return str_starts_with($path, $prefix) ? 'active' : '';
+}
+
+function estado_label(string $estado): string
+{
+    return match ($estado) {
+        'disponible' => 'Disponible',
+        'asignado' => 'Asignado',
+        'reparacion' => 'En reparación',
+        'baja' => 'Baja',
+        default => $estado,
+    };
+}
+
+function post_string(string $key, string $default = ''): string
+{
+    return trim((string) ($_POST[$key] ?? $default));
+}
+
+function post_int(string $key, ?int $default = null): ?int
+{
+    if (!isset($_POST[$key]) || $_POST[$key] === '') {
+        return $default;
+    }
+
+    return (int) $_POST[$key];
+}

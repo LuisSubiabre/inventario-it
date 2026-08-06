@@ -1,0 +1,21 @@
+RewriteEngine On
+RewriteBase /
+
+# Bloquear acceso directo a includes, views, db y vendor
+RewriteRule ^includes/ - [F,L]
+RewriteRule ^views/ - [F,L]
+RewriteRule ^db/ - [F,L]
+RewriteRule ^vendor/ - [F,L]
+
+# Redirigir secciones al index
+RewriteRule ^login$ login.php [L]
+RewriteRule ^logout$ logout.php [L]
+RewriteRule ^equipos$ equipos/index.php [L]
+RewriteRule ^insumos$ insumos/index.php [L]
+RewriteRule ^categorias$ categorias/index.php [L]
+RewriteRule ^ubicaciones$ ubicaciones/index.php [L]
+
+# URLs limpias: /equipos/crear -> equipos/crear.php
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.php -f
+RewriteRule ^(.+)$ $1.php [L]

@@ -1,0 +1,22 @@
+{
+  "name": "Inventario IT",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/var/www/html",
+  "shutdownAction": "none",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "bmewburn.vscode-intelephense-client",
+        "xdebug.php-debug",
+        "rangav.vscode-thunder-client",
+        "cweijan.vscode-mysql-client2",
+        "formulahendry.auto-close-tag",
+        "esbenp.prettier-vscode"
+      ]
+    }
+  },
+
+  "forwardPorts": [8088, 8089]
+}
