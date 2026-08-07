@@ -12,12 +12,15 @@ Sistema web en PHP + MySQL para gestionar inventario de equipos informáticos, a
 ## Arranque rápido (Docker)
 
 ```bash
+cp includes/config.example.php includes/config.php
 cd .devcontainer
 docker compose up --build
 ```
 
 - Aplicación: http://localhost:8080  
 - phpMyAdmin: http://localhost:8081  
+
+`includes/config.php` es local y no se sube a Git (ver `.gitignore`). Usa `config.example.php` como plantilla.
 
 Usuarios semilla: `admin` / `admin123` y `visor` / `visor123` (cambiar en producción).
 

@@ -1,0 +1,14 @@
+# Configuración local con secretos (copiar desde config.example.php)
+/includes/config.php
+
+# Dependencias y entorno
+/vendor/
+.env
+.env.*
+
+# Sistema / IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo

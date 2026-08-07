@@ -55,18 +55,25 @@ Al crear el volumen de MySQL se carga `db/schema.sql` (esquema + datos semilla).
 
 ## Configuración
 
-Archivo: `includes/config.php`
+`includes/config.php` **no se versiona** (está en `.gitignore`) porque puede contener secretos.
+
+```bash
+cp includes/config.example.php includes/config.php
+# edita config.php o configurá variables de entorno
+```
+
+Plantilla: `includes/config.example.php`
 
 ```php
 return [
     'app_name' => 'Inventario IT',
     'org_name' => 'Liceo Experimental Umag',
-    'base_url' => getenv('APP_BASE_URL') ?: 'https://ejemplo.cl', // QR sin barra final
+    'base_url' => getenv('APP_BASE_URL') ?: 'http://localhost:8080', // QR sin barra final
     'db' => [
         'host' => getenv('DB_HOST') ?: '127.0.0.1',
         'name' => getenv('DB_NAME') ?: 'inventario',
         'user' => getenv('DB_USER') ?: 'inventario',
-        'pass' => getenv('DB_PASS') ?: 'secret',
+        'pass' => getenv('DB_PASS') ?: 'inventario123',
         'charset' => 'utf8mb4',
     ],
 ];
