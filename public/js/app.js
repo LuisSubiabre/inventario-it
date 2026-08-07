@@ -16,6 +16,7 @@
     const selected = checks.filter((c) => c.checked);
     const countEl = document.getElementById('exportSelectedCount');
     const btnSelected = document.getElementById('btnExportSelected');
+    const btnActa = document.getElementById('btnActaEntrega');
     const selectAll = document.getElementById('selectAllExport');
 
     if (countEl) {
@@ -28,6 +29,10 @@
       const n = selected.length;
       btnSelected.textContent =
         n === 0 ? 'Exportar seleccionados' : 'Exportar seleccionados (' + n + ')';
+    }
+
+    if (btnActa) {
+      btnActa.disabled = selected.length === 0;
     }
 
     if (selectAll) {
@@ -83,6 +88,72 @@
     });
 
     syncExportSelection();
+  }
+
+  function initActaEntrega() {
+    const modalEl = document.getElementById('actaEntregaModal');
+    const form = document.getElementById('formActaEntrega');
+    const countEl = document.getElementById('actaEntregaCount');
+    const nombreEl = document.getElementById('actaReceptorNombre');
+    const rutEl = document.getElementById('actaReceptorRut');
+    if (!modalEl || !form || !countEl || !nombreEl || !rutEl) {
+      return;
+    }
+
+    let actaTipo = 'equipo';
+    const modal = window.bootstrap ? window.bootstrap.Modal.getOrCreateInstance(modalEl) : null;
+
+    document.addEventListener('click', (event) => {
+      const btn = event.target.closest('#btnActaEntrega');
+      if (!btn) {
+        return;
+      }
+
+      event.preventDefault();
+      if (btn.disabled) {
+        return;
+      }
+
+      const ids = Array.from(document.querySelectorAll('.export-check:checked')).map((c) => c.value);
+      if (!ids.length) {
+        return;
+      }
+
+      actaTipo = btn.getAttribute('data-acta-tipo') || 'equipo';
+      countEl.textContent = String(ids.length);
+      form.dataset.ids = ids.join(',');
+      nombreEl.value = '';
+      rutEl.value = '';
+      if (modal) {
+        modal.show();
+        setTimeout(() => nombreEl.focus(), 300);
+      }
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      const nombre = nombreEl.value.trim();
+      const rut = rutEl.value.trim();
+      const ids = form.dataset.ids || '';
+
+      if (!nombre || !rut || !ids) {
+        return;
+      }
+
+      const params = new URLSearchParams({
+        tipo: actaTipo,
+        ids: ids,
+        nombre: nombre,
+        rut: rut,
+      });
+
+      if (modal) {
+        modal.hide();
+      }
+
+      window.location.href = '/export/acta-entrega?' + params.toString();
+    });
   }
 
   function initConfirmDelete() {
@@ -176,6 +247,7 @@
 
   onReady(() => {
     initExportSelection();
+    initActaEntrega();
     initConfirmDelete();
     initEtiquetaSwitches();
   });

@@ -28,6 +28,13 @@ $canToggleEtiqueta = can_any(['etiquetas.imprimir', 'audio.editar']);
                 data-export-url="/export/audio"
                 disabled
             >Exportar seleccionados</button>
+            <button
+                type="button"
+                class="btn btn-outline-primary"
+                id="btnActaEntrega"
+                data-acta-tipo="audio"
+                disabled
+            >Acta de entrega</button>
         <?php endif; ?>
         <?php if (can('etiquetas.imprimir')): ?>
             <a class="btn btn-outline-secondary" href="/etiquetas/audio">Imprimir etiquetas</a>

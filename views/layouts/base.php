@@ -83,8 +83,39 @@ $flash = flash_get();
         </div>
     </div>
 
+    <div class="modal fade" id="actaEntregaModal" tabindex="-1" aria-labelledby="actaEntregaTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="formActaEntrega">
+                    <div class="modal-header border-0 pb-0">
+                        <h2 class="modal-title fs-5" id="actaEntregaTitle">Acta de entrega</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="text-muted small mb-3">
+                            Se generará un PDF con <strong id="actaEntregaCount">0</strong> ítem(s) seleccionado(s)
+                            para firma del funcionario receptor. Estos datos no se guardan en el sistema.
+                        </p>
+                        <div class="mb-3">
+                            <label class="form-label" for="actaReceptorNombre">Nombre de quien firma *</label>
+                            <input class="form-control" type="text" id="actaReceptorNombre" name="nombre" required autocomplete="name" placeholder="Nombre completo">
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label" for="actaReceptorRut">RUT *</label>
+                            <input class="form-control" type="text" id="actaReceptorRut" name="rut" required placeholder="12.345.678-9">
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Generar PDF</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="/public/js/app.js?v=4"></script>
+    <script src="/public/js/app.js?v=5"></script>
     <script src="/public/js/labels.js?v=2"></script>
 </body>
 </html>

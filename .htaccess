@@ -28,6 +28,7 @@ RewriteRule ^categorias$ categorias/index.php [L]
 RewriteRule ^ubicaciones$ ubicaciones/index.php [L]
 RewriteRule ^export/audio$ export/audio.php [L]
 RewriteRule ^export/audio-item$ export/audio-item.php [L]
+RewriteRule ^export/acta-entrega$ export/acta-entrega.php [L]
 
 # URLs limpias: /equipos/crear -> equipos/crear.php
 RewriteCond %{REQUEST_FILENAME} !-d
