@@ -7,7 +7,15 @@ $allPerms = available_permissions();
         <h1 class="h3 mb-1">Usuarios</h1>
         <p class="text-muted mb-0">Administra accesos y permisos del sistema.</p>
     </div>
-    <a class="btn btn-primary" href="/usuarios/crear">Nuevo usuario</a>
+    <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-outline-dark" href="/backup/descargar">Descargar respaldo SQL</a>
+        <a class="btn btn-primary" href="/usuarios/crear">Nuevo usuario</a>
+    </div>
+</div>
+
+<div class="alert alert-light border mb-3">
+    <strong>Respaldo:</strong> descarga una copia <code>.sql</code> completa de la base MySQL
+    (estructura y datos). Guárdala en un lugar seguro; incluye usuarios y contraseñas hasheadas.
 </div>
 
 <div class="card">

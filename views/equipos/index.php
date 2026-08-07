@@ -125,7 +125,7 @@ $canToggleEtiqueta = can_any(['etiquetas.imprimir', 'equipos.editar']);
                             <th>Asignado a</th>
                             <th>Ubicación</th>
                             <th class="text-center">Etiqueta</th>
-                            <th></th>
+                            <th class="text-end">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -158,15 +158,32 @@ $canToggleEtiqueta = can_any(['etiquetas.imprimir', 'equipos.editar']);
                                         >
                                     </div>
                                 </td>
-                                <td>
-                                    <div class="d-flex gap-1 flex-wrap">
-                                        <a class="btn btn-sm btn-outline-primary" href="/equipos/ver?id=<?= (int) $item['id'] ?>">Ver</a>
-                                        <?php if (can('equipos.devolver') && $item['estado'] === 'asignado'): ?>
-                                            <a class="btn btn-sm btn-outline-warning" href="/equipos/devolver?id=<?= (int) $item['id'] ?>">Devolver</a>
-                                        <?php endif; ?>
-                                        <?php if (can('equipos.editar')): ?>
-                                            <a class="btn btn-sm btn-outline-secondary" href="/equipos/editar?id=<?= (int) $item['id'] ?>">Editar</a>
-                                        <?php endif; ?>
+                                <td class="text-end">
+                                    <div class="dropdown">
+                                        <button
+                                            class="btn btn-sm btn-light border table-actions-btn"
+                                            type="button"
+                                            data-bs-toggle="dropdown"
+                                            aria-expanded="false"
+                                        >
+                                            Acciones
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                            <li>
+                                                <a class="dropdown-item" href="/equipos/ver?id=<?= (int) $item['id'] ?>">Ver detalle</a>
+                                            </li>
+                                            <?php if (can('equipos.editar')): ?>
+                                                <li>
+                                                    <a class="dropdown-item" href="/equipos/editar?id=<?= (int) $item['id'] ?>">Editar</a>
+                                                </li>
+                                            <?php endif; ?>
+                                            <?php if (can('equipos.devolver') && $item['estado'] === 'asignado'): ?>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li>
+                                                    <a class="dropdown-item" href="/equipos/devolver?id=<?= (int) $item['id'] ?>">Devolver</a>
+                                                </li>
+                                            <?php endif; ?>
+                                        </ul>
                                     </div>
                                 </td>
                             </tr>

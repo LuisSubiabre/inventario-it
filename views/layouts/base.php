@@ -34,6 +34,7 @@ $flash = flash_get();
                     <?php endif; ?>
                     <?php if (is_admin()): ?>
                         <li class="nav-item"><a class="nav-link <?= nav_active('/usuarios') ?>" href="/usuarios">Usuarios</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/backup/descargar">Respaldo SQL</a></li>
                     <?php endif; ?>
                 </ul>
                 <?php if ($currentUser): ?>

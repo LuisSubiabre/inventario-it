@@ -49,3 +49,21 @@
 .etiqueta-row-ok {
   background-color: rgba(25, 135, 84, 0.05);
 }
+
+.table-actions-btn {
+  min-width: 5.5rem;
+  color: #334155;
+  background: #fff;
+}
+
+.table-actions-btn:hover,
+.table-actions-btn:focus,
+.table-actions-btn.show {
+  color: #0f172a;
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.table td .dropdown-menu {
+  min-width: 10rem;
+}

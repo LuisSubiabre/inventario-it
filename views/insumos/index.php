@@ -92,7 +92,7 @@ $exportBase = '/export/insumos' . ($exportQuery !== '' ? '?' . $exportQuery : ''
                             <th>Marca</th>
                             <th>Stock</th>
                             <th>Mínimo</th>
-                            <th></th>
+                            <th class="text-end">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -113,15 +113,29 @@ $exportBase = '/export/insumos' . ($exportQuery !== '' ? '?' . $exportQuery : ''
                                     </span>
                                 </td>
                                 <td><?= (int) $item['stock_minimo'] ?></td>
-                                <td>
+                                <td class="text-end">
                                     <?php if (can_any(['insumos.ajustar', 'insumos.editar'])): ?>
-                                        <div class="d-flex gap-1">
-                                            <?php if (can('insumos.ajustar')): ?>
-                                                <a class="btn btn-sm btn-primary" href="/insumos/ajustar?id=<?= (int) $item['id'] ?>">Ajustar</a>
-                                            <?php endif; ?>
-                                            <?php if (can('insumos.editar')): ?>
-                                                <a class="btn btn-sm btn-outline-secondary" href="/insumos/editar?id=<?= (int) $item['id'] ?>">Editar</a>
-                                            <?php endif; ?>
+                                        <div class="dropdown">
+                                            <button
+                                                class="btn btn-sm btn-light border table-actions-btn"
+                                                type="button"
+                                                data-bs-toggle="dropdown"
+                                                aria-expanded="false"
+                                            >
+                                                Acciones
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                                <?php if (can('insumos.ajustar')): ?>
+                                                    <li>
+                                                        <a class="dropdown-item" href="/insumos/ajustar?id=<?= (int) $item['id'] ?>">Ajustar stock</a>
+                                                    </li>
+                                                <?php endif; ?>
+                                                <?php if (can('insumos.editar')): ?>
+                                                    <li>
+                                                        <a class="dropdown-item" href="/insumos/editar?id=<?= (int) $item['id'] ?>">Editar</a>
+                                                    </li>
+                                                <?php endif; ?>
+                                            </ul>
                                         </div>
                                     <?php endif; ?>
                                 </td>
