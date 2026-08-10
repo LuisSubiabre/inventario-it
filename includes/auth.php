@@ -21,6 +21,11 @@ function available_permissions(): array
         'ubicaciones.gestionar' => 'Gestionar ubicaciones',
         'etiquetas.imprimir' => 'Imprimir etiquetas',
         'exportar.pdf' => 'Exportar a PDF',
+        'gimnasio.materiales' => 'Gestionar materiales de gimnasio',
+        'gimnasio.prestar' => 'Registrar préstamos de gimnasio',
+        'gimnasio.editar' => 'Editar / corregir préstamos de gimnasio',
+        'gimnasio.devolver' => 'Registrar devoluciones de gimnasio',
+        'gimnasio.eliminar' => 'Eliminar préstamos de gimnasio',
     ];
 }
 
@@ -30,6 +35,7 @@ function permission_groups(): array
         'Equipos' => ['equipos.crear', 'equipos.editar', 'equipos.eliminar', 'equipos.devolver'],
         'Audio' => ['audio.crear', 'audio.editar', 'audio.eliminar', 'audio.devolver'],
         'Insumos' => ['insumos.crear', 'insumos.editar', 'insumos.eliminar', 'insumos.ajustar'],
+        'Gimnasio' => ['gimnasio.materiales', 'gimnasio.prestar', 'gimnasio.editar', 'gimnasio.devolver', 'gimnasio.eliminar'],
         'Catálogos' => ['categorias.gestionar', 'ubicaciones.gestionar'],
         'Otros' => ['etiquetas.imprimir', 'exportar.pdf'],
     ];

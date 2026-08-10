@@ -227,8 +227,20 @@ Para bases ya existentes, aplicar en orden los archivos de `db/migrations/`:
 | `007_audio.sql` | Módulo audio |
 | `008_audio_fix_otro.sql` | Ajustes categorías audio |
 | `009_etiqueta_impresa.sql` | Flag etiqueta impresa |
+| `010_gimnasio.sql` | Materiales y préstamos de gimnasio |
+| `011_gimnasio_hora.sql` | `fecha_prestamo` pasa a DATETIME |
+| `012_gimnasio_soft_delete.sql` | Borrado lógico + `gimnasio_auditoria` |
 
 Instalación nueva: usar solo `db/schema.sql` (estado final consolidado).
+
+### Gimnasio
+
+- Tablas: `gimnasio_materiales`, `gimnasio_prestamos`, `gimnasio_prestamo_items`, `gimnasio_auditoria`
+- Rutas: `/gimnasio`, `/gimnasio/materiales`, `/gimnasio/prestar`, `/gimnasio/editar`, `/gimnasio/ver`, `/gimnasio/eliminar`
+- PDF: `/export/gimnasio` (reporte por fechas), `/export/gimnasio-prestamo?id=`
+- Permisos: `gimnasio.materiales`, `gimnasio.prestar`, `gimnasio.editar`, `gimnasio.devolver`, `gimnasio.eliminar` (+ `exportar.pdf`)
+- El stock baja al prestar y sube al devolver (parcial o total). Editar ajusta stock por diferencia de cantidades y deja auditoría `edicion`. Al eliminar, el pendiente vuelve al stock; queda `eliminado_at` + fila en `gimnasio_auditoria`.
+- Zona horaria de la app: `America/Punta_Arenas` (`date_default_timezone_set` en bootstrap).
 
 ---
 

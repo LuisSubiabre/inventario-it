@@ -113,14 +113,87 @@ function motivo_devolucion_label(string $motivo): string
     };
 }
 
+function app_timezone(): DateTimeZone
+{
+    return new DateTimeZone('America/Punta_Arenas');
+}
+
+function now_app(string $format = 'Y-m-d H:i:s'): string
+{
+    return (new DateTimeImmutable('now', app_timezone()))->format($format);
+}
+
 function format_date(?string $date): string
 {
     if (!$date) {
         return '—';
     }
 
-    $ts = strtotime($date);
-    return $ts ? date('d/m/Y', $ts) : $date;
+    try {
+        $dt = new DateTimeImmutable($date, app_timezone());
+        return $dt->format('d/m/Y');
+    } catch (Exception $e) {
+        $ts = strtotime($date);
+        return $ts ? date('d/m/Y', $ts) : $date;
+    }
+}
+
+function format_datetime(?string $datetime): string
+{
+    if (!$datetime) {
+        return '—';
+    }
+
+    try {
+        $dt = new DateTimeImmutable($datetime, app_timezone());
+        return $dt->format('d/m/Y H:i');
+    } catch (Exception $e) {
+        $ts = strtotime($datetime);
+        return $ts ? date('d/m/Y H:i', $ts) : $datetime;
+    }
+}
+
+/** Valor para input datetime-local a partir de datetime MySQL o vacío (ahora). */
+function datetime_local_value(?string $datetime = null): string
+{
+    if ($datetime === null || $datetime === '') {
+        return now_app('Y-m-d\TH:i');
+    }
+
+    try {
+        $dt = new DateTimeImmutable($datetime, app_timezone());
+        return $dt->format('Y-m-d\TH:i');
+    } catch (Exception $e) {
+        return now_app('Y-m-d\TH:i');
+    }
+}
+
+/** Normaliza input datetime-local a Y-m-d H:i:s (zona Punta Arenas). */
+function normalize_datetime_local(string $value): ?string
+{
+    $value = trim($value);
+    if ($value === '') {
+        return null;
+    }
+
+    $value = str_replace('T', ' ', $value);
+    // Permite "2026-08-10 18:30" o "2026-08-10 18:30:00"
+    if (preg_match('/^\d{4}-\d{2}-\d{2} \d{1,2}:\d{2}$/', $value)) {
+        $value .= ':00';
+    }
+    if (preg_match('/^(\d{4}-\d{2}-\d{2}) (\d{1,2}):(\d{2}):(\d{2})$/', $value, $m)) {
+        $value = sprintf('%s %02d:%02d:%02d', $m[1], (int) $m[2], (int) $m[3], (int) $m[4]);
+    }
+    if (!preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $value)) {
+        return null;
+    }
+
+    try {
+        $dt = new DateTimeImmutable($value, app_timezone());
+        return $dt->format('Y-m-d H:i:s');
+    } catch (Exception $e) {
+        return null;
+    }
 }
 
 function normalizar_prefijo(string $valor): string
@@ -336,6 +409,97 @@ function parse_request_ids(): array
     }
 
     return array_values(array_unique($ids));
+}
+
+/**
+ * Asegura columnas/tablas del módulo gimnasio (hora + borrado lógico + auditoría).
+ */
+function ensure_gimnasio_prestamo_datetime(PDO $pdo): void
+{
+    static $checked = false;
+    if ($checked) {
+        return;
+    }
+    $checked = true;
+
+    try {
+        $col = $pdo->query("SHOW COLUMNS FROM gimnasio_prestamos LIKE 'fecha_prestamo'")->fetch();
+        if ($col) {
+            $type = strtolower((string) ($col['Type'] ?? ''));
+            if (!str_contains($type, 'datetime') && !str_contains($type, 'timestamp')) {
+                $pdo->exec('ALTER TABLE gimnasio_prestamos MODIFY fecha_prestamo DATETIME NOT NULL');
+            }
+        }
+
+        $elim = $pdo->query("SHOW COLUMNS FROM gimnasio_prestamos LIKE 'eliminado_at'")->fetch();
+        if (!$elim) {
+            $pdo->exec(
+                'ALTER TABLE gimnasio_prestamos
+                 ADD COLUMN eliminado_at DATETIME NULL DEFAULT NULL AFTER notas,
+                 ADD COLUMN eliminado_por VARCHAR(150) NULL DEFAULT NULL AFTER eliminado_at'
+            );
+        }
+
+        $tables = $pdo->query("SHOW TABLES LIKE 'gimnasio_auditoria'")->fetch();
+        if (!$tables) {
+            $pdo->exec(
+                'CREATE TABLE gimnasio_auditoria (
+                  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                  prestamo_id INT UNSIGNED NULL,
+                  accion VARCHAR(40) NOT NULL,
+                  detalle TEXT NULL,
+                  usuario_id INT UNSIGNED NULL,
+                  usuario_nombre VARCHAR(150) NULL,
+                  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                  KEY idx_gimnasio_auditoria_prestamo (prestamo_id),
+                  KEY idx_gimnasio_auditoria_accion (accion),
+                  KEY idx_gimnasio_auditoria_fecha (created_at)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+            );
+        }
+    } catch (Throwable $e) {
+        // Sin permiso ALTER/CREATE el módulo sigue, con funcionalidad reducida.
+    }
+}
+
+function gimnasio_registrar_auditoria(
+    PDO $pdo,
+    string $accion,
+    ?int $prestamoId,
+    string $detalle
+): void {
+    $user = current_user();
+    $stmt = $pdo->prepare(
+        'INSERT INTO gimnasio_auditoria (prestamo_id, accion, detalle, usuario_id, usuario_nombre)
+         VALUES (?, ?, ?, ?, ?)'
+    );
+    $stmt->execute([
+        $prestamoId,
+        $accion,
+        $detalle !== '' ? $detalle : null,
+        $user['id'] ?? null,
+        $user['nombre'] ?? null,
+    ]);
+}
+
+function gimnasio_estado_label(string $estado): string
+{
+    return match ($estado) {
+        'activo' => 'Prestado',
+        'parcial' => 'Devolución parcial',
+        'devuelto' => 'Devuelto',
+        default => $estado,
+    };
+}
+
+function gimnasio_estado_badge(string $estado): string
+{
+    return match ($estado) {
+        'activo' => 'text-bg-warning',
+        'parcial' => 'text-bg-info',
+        'devuelto' => 'text-bg-success',
+        default => 'text-bg-secondary',
+    };
 }
 
 function post_string(string $key, string $default = ''): string

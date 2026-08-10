@@ -12,7 +12,7 @@ $flash = flash_get();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($title) ?> · <?= e($appName) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/public/css/app.css">
+    <link rel="stylesheet" href="/public/css/app.css?v=8">
 </head>
 <body class="bg-light d-flex flex-column min-vh-100">
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
@@ -27,6 +27,9 @@ $flash = flash_get();
                     <li class="nav-item"><a class="nav-link <?= nav_active('/equipos') ?>" href="/equipos">Equipos</a></li>
                     <li class="nav-item"><a class="nav-link <?= nav_active('/audio') ?>" href="/audio">Audio</a></li>
                     <li class="nav-item"><a class="nav-link <?= nav_active('/insumos') ?>" href="/insumos">Insumos</a></li>
+                    <?php if (can_any(['gimnasio.materiales', 'gimnasio.prestar', 'gimnasio.editar', 'gimnasio.devolver', 'gimnasio.eliminar'])): ?>
+                        <li class="nav-item"><a class="nav-link <?= nav_active('/gimnasio') ?>" href="/gimnasio">Gimnasio</a></li>
+                    <?php endif; ?>
                     <li class="nav-item"><a class="nav-link <?= nav_active('/categorias') ?>" href="/categorias">Categorías</a></li>
                     <li class="nav-item"><a class="nav-link <?= nav_active('/ubicaciones') ?>" href="/ubicaciones">Ubicaciones</a></li>
                     <?php if (can('etiquetas.imprimir')): ?>
@@ -115,7 +118,7 @@ $flash = flash_get();
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="/public/js/app.js?v=5"></script>
+    <script src="/public/js/app.js?v=6"></script>
     <script src="/public/js/labels.js?v=2"></script>
 </body>
 </html>

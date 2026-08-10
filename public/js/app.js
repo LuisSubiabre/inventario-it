@@ -245,7 +245,18 @@
     });
   }
 
+  function initTableActionDropdowns() {
+    // Evita que el menú "Acciones" quede cortado por .table-responsive / cards.
+    document.querySelectorAll('.table-responsive [data-bs-toggle="dropdown"]').forEach((el) => {
+      if (!(el instanceof HTMLElement)) {
+        return;
+      }
+      el.setAttribute('data-bs-popper-config', JSON.stringify({ strategy: 'fixed' }));
+    });
+  }
+
   onReady(() => {
+    initTableActionDropdowns();
     initExportSelection();
     initActaEntrega();
     initConfirmDelete();

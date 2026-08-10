@@ -4,7 +4,11 @@
 /** @var int $totalAudio */
 /** @var array $totalesAudioEstado */
 /** @var int $totalInsumos */
+/** @var int $gimnasioActivos */
+/** @var int $gimnasioPendientes */
 /** @var array $stockBajo */
+$gimnasioActivos = $gimnasioActivos ?? 0;
+$gimnasioPendientes = $gimnasioPendientes ?? 0;
 /** @var array $ultimosEquipos */
 /** @var array $ultimosInsumos */
 /** @var array $ultimosAudio */
@@ -23,6 +27,9 @@
         <?php endif; ?>
         <?php if (can('insumos.crear')): ?>
             <a class="btn btn-outline-secondary" href="/insumos/crear">Nuevo insumo</a>
+        <?php endif; ?>
+        <?php if (can('gimnasio.prestar')): ?>
+            <a class="btn btn-outline-secondary" href="/gimnasio/prestar">Préstamo gimnasio</a>
         <?php endif; ?>
         <?php if (can('exportar.pdf')): ?>
             <a class="btn btn-outline-dark" href="/export/equipos">Exportar equipos PDF</a>
@@ -66,6 +73,19 @@
             </div>
         </div>
     </div>
+    <?php if (can_any(['gimnasio.materiales', 'gimnasio.prestar', 'gimnasio.devolver', 'gimnasio.eliminar'])): ?>
+        <div class="col-6 col-lg-3">
+            <a href="/gimnasio" class="text-decoration-none text-reset">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Préstamos gimnasio</div>
+                        <div class="fs-3 fw-semibold"><?= (int) $gimnasioActivos ?></div>
+                        <div class="small text-muted"><?= (int) $gimnasioPendientes ?> unidades pendientes</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    <?php endif; ?>
 </div>
 
 <div class="card mb-4">

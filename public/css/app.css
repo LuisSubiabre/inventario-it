@@ -66,4 +66,162 @@
 
 .table td .dropdown-menu {
   min-width: 10rem;
+  z-index: 1080;
+}
+
+/* Evita recorte del menú Acciones en tablas con scroll */
+.card .table-responsive {
+  overflow-x: auto;
+  overflow-y: visible;
+}
+
+.card-body.p-0 {
+  overflow: visible;
+}
+
+/* Gimnasio — materiales */
+.gym-stat {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  padding: 0.9rem 1rem;
+  height: 100%;
+}
+
+.gym-stat-label {
+  font-size: 0.8rem;
+  color: #64748b;
+  margin-bottom: 0.15rem;
+}
+
+.gym-stat-value {
+  font-size: 1.6rem;
+  font-weight: 650;
+  line-height: 1.1;
+  color: #0f172a;
+}
+
+.gym-create-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 0.85rem;
+  box-shadow: none;
+}
+
+.gym-material-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.9rem;
+  padding: 1rem 1.1rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.gym-material-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+}
+
+.gym-material-card.is-inactive {
+  background: #f8fafc;
+  opacity: 0.92;
+}
+
+.gym-material-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.gym-material-title {
+  font-size: 1.1rem;
+  font-weight: 650;
+  margin: 0 0 0.25rem;
+  color: #0f172a;
+}
+
+.gym-material-notes {
+  font-size: 0.875rem;
+  color: #64748b;
+  margin: 0 0 0.55rem;
+  min-height: 1.25rem;
+}
+
+.gym-material-stock {
+  min-width: 4.5rem;
+  text-align: center;
+  border-radius: 0.75rem;
+  padding: 0.55rem 0.6rem;
+  background: #f1f5f9;
+}
+
+.gym-material-stock.is-ok {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.gym-material-stock.is-low {
+  background: #fffbeb;
+  color: #b45309;
+}
+
+.gym-material-stock.is-empty {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.gym-material-stock-num {
+  display: block;
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.gym-material-stock-unit {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-top: 0.2rem;
+  opacity: 0.85;
+}
+
+.gym-material-edit {
+  border-top: 1px solid #eef2f7;
+  padding-top: 0.65rem;
+  margin-top: auto;
+}
+
+.gym-material-edit > summary {
+  cursor: pointer;
+  list-style: none;
+  color: #334155;
+  font-size: 0.9rem;
+  font-weight: 500;
+  user-select: none;
+}
+
+.gym-material-edit > summary::-webkit-details-marker {
+  display: none;
+}
+
+.gym-material-edit > summary::after {
+  content: '▾';
+  margin-left: 0.35rem;
+  color: #94a3b8;
+}
+
+.gym-material-edit[open] > summary::after {
+  content: '▴';
+}
+
+.gym-material-form {
+  margin-top: 0.75rem;
+}
+
+.dropdown-item {
+  cursor: pointer;
 }
