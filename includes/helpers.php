@@ -58,6 +58,18 @@ function nav_active(string $prefix): string
     return str_starts_with($path, $prefix) ? 'active' : '';
 }
 
+/** @param list<string> $prefixes */
+function nav_active_any(array $prefixes): string
+{
+    foreach ($prefixes as $prefix) {
+        if (nav_active($prefix) === 'active') {
+            return 'active';
+        }
+    }
+
+    return '';
+}
+
 function estado_badge_class(string $estado): string
 {
     return match ($estado) {

@@ -4,6 +4,9 @@
 /** @var string $content */
 /** @var array|null $currentUser */
 $flash = flash_get();
+$canGimnasio = can_any(['gimnasio.materiales', 'gimnasio.prestar', 'gimnasio.editar', 'gimnasio.devolver', 'gimnasio.eliminar']);
+$catalogosActive = nav_active_any(['/categorias', '/ubicaciones']);
+$adminActive = nav_active_any(['/usuarios']);
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -12,40 +15,113 @@ $flash = flash_get();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($title) ?> · <?= e($appName) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/public/css/app.css?v=8">
+    <link rel="stylesheet" href="/public/css/app.css?v=9">
 </head>
 <body class="bg-light d-flex flex-column min-vh-100">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top app-navbar">
         <div class="container">
             <a class="navbar-brand fw-semibold" href="/"><?= e($appName) ?></a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Menú">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="mainNav">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item"><a class="nav-link <?= nav_active('/') ?>" href="/">Inicio</a></li>
-                    <li class="nav-item"><a class="nav-link <?= nav_active('/equipos') ?>" href="/equipos">Equipos</a></li>
-                    <li class="nav-item"><a class="nav-link <?= nav_active('/audio') ?>" href="/audio">Audio</a></li>
-                    <li class="nav-item"><a class="nav-link <?= nav_active('/insumos') ?>" href="/insumos">Insumos</a></li>
-                    <?php if (can_any(['gimnasio.materiales', 'gimnasio.prestar', 'gimnasio.editar', 'gimnasio.devolver', 'gimnasio.eliminar'])): ?>
-                        <li class="nav-item"><a class="nav-link <?= nav_active('/gimnasio') ?>" href="/gimnasio">Gimnasio</a></li>
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-lg-center">
+                    <li class="nav-item">
+                        <a class="nav-link <?= nav_active('/') ?>" href="/">Inicio</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?= nav_active('/equipos') ?>" href="/equipos">Equipos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?= nav_active('/audio') ?>" href="/audio">Audio</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?= nav_active('/insumos') ?>" href="/insumos">Insumos</a>
+                    </li>
+                    <?php if ($canGimnasio): ?>
+                        <li class="nav-item">
+                            <a class="nav-link <?= nav_active('/gimnasio') ?>" href="/gimnasio">Gimnasio</a>
+                        </li>
                     <?php endif; ?>
-                    <li class="nav-item"><a class="nav-link <?= nav_active('/categorias') ?>" href="/categorias">Categorías</a></li>
-                    <li class="nav-item"><a class="nav-link <?= nav_active('/ubicaciones') ?>" href="/ubicaciones">Ubicaciones</a></li>
+
+                    <li class="nav-item dropdown">
+                        <a
+                            class="nav-link dropdown-toggle <?= $catalogosActive ?>"
+                            href="#"
+                            id="navCatalogos"
+                            role="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                        >Catálogos</a>
+                        <ul class="dropdown-menu shadow-sm" aria-labelledby="navCatalogos">
+                            <li>
+                                <a class="dropdown-item <?= nav_active('/categorias') ?>" href="/categorias">Categorías</a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item <?= nav_active('/ubicaciones') ?>" href="/ubicaciones">Ubicaciones</a>
+                            </li>
+                        </ul>
+                    </li>
+
                     <?php if (can('etiquetas.imprimir')): ?>
-                        <li class="nav-item"><a class="nav-link <?= nav_active('/etiquetas') ?>" href="/etiquetas">Etiquetas</a></li>
+                        <li class="nav-item">
+                            <a class="nav-link <?= nav_active('/etiquetas') ?>" href="/etiquetas">Etiquetas</a>
+                        </li>
                     <?php endif; ?>
+
                     <?php if (is_admin()): ?>
-                        <li class="nav-item"><a class="nav-link <?= nav_active('/usuarios') ?>" href="/usuarios">Usuarios</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/backup/descargar">Respaldo SQL</a></li>
+                        <li class="nav-item dropdown">
+                            <a
+                                class="nav-link dropdown-toggle <?= $adminActive ?>"
+                                href="#"
+                                id="navAdmin"
+                                role="button"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                            >Administración</a>
+                            <ul class="dropdown-menu shadow-sm" aria-labelledby="navAdmin">
+                                <li>
+                                    <a class="dropdown-item <?= nav_active('/usuarios') ?>" href="/usuarios">Usuarios</a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item" href="/backup/descargar">Respaldo SQL</a>
+                                </li>
+                            </ul>
+                        </li>
                     <?php endif; ?>
                 </ul>
+
                 <?php if ($currentUser): ?>
-                    <div class="d-flex align-items-center gap-2 text-white-50">
-                        <span class="small text-white"><?= e($currentUser['nombre']) ?></span>
-                        <span class="badge text-bg-secondary"><?= e(role_label($currentUser['rol'])) ?></span>
-                        <a class="btn btn-outline-light btn-sm" href="/logout">Salir</a>
-                    </div>
+                    <ul class="navbar-nav ms-lg-2">
+                        <li class="nav-item dropdown">
+                            <a
+                                class="nav-link dropdown-toggle d-flex align-items-center gap-2"
+                                href="#"
+                                id="navUser"
+                                role="button"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                            >
+                                <span class="navbar-user-name"><?= e($currentUser['nombre']) ?></span>
+                                <span class="badge text-bg-secondary"><?= e(role_label($currentUser['rol'])) ?></span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="navUser">
+                                <li>
+                                    <h6 class="dropdown-header mb-0">Sesión activa</h6>
+                                </li>
+                                <li>
+                                    <span class="dropdown-item-text small text-muted">
+                                        <?= e($currentUser['usuario'] ?? $currentUser['nombre']) ?>
+                                    </span>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item" href="/logout">Cerrar sesión</a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
                 <?php endif; ?>
             </div>
         </div>
@@ -63,7 +139,7 @@ $flash = flash_get();
 
     <footer class="border-top py-3 mt-auto">
         <div class="container text-center text-muted small">
-            Inventario IT y audio · Desarrollado por:
+            Inventario IT, audio y gimnasio · Desarrollado por:
             <a href="https://github.com/LuisSubiabre" target="_blank" rel="noopener noreferrer" class="link-secondary">Luis Subiabre</a>
         </div>
     </footer>

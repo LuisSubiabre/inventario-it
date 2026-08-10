@@ -1,4 +1,81 @@
 /* Ajustes mínimos sobre Bootstrap */
+.app-navbar {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 14px rgba(15, 23, 42, 0.18);
+}
+
+.app-navbar .nav-link {
+  border-radius: 0.4rem;
+  padding: 0.4rem 0.7rem;
+}
+
+.app-navbar .nav-link:hover,
+.app-navbar .nav-link:focus {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.app-navbar .nav-link.active {
+  background: rgba(255, 255, 255, 0.14);
+  font-weight: 600;
+}
+
+.app-navbar .dropdown-menu {
+  border: 1px solid #e5e7eb;
+  border-radius: 0.6rem;
+  padding: 0.35rem;
+  min-width: 12rem;
+}
+
+.app-navbar .dropdown-item {
+  border-radius: 0.4rem;
+  padding: 0.45rem 0.75rem;
+}
+
+.app-navbar .dropdown-item.active,
+.app-navbar .dropdown-item:active {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.navbar-user-name {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 991.98px) {
+  .app-navbar .nav-link {
+    margin: 0.1rem 0;
+  }
+
+  .app-navbar .dropdown-menu {
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    padding-left: 0.5rem;
+  }
+
+  .app-navbar .dropdown-item {
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  .app-navbar .dropdown-item:hover,
+  .app-navbar .dropdown-item:focus,
+  .app-navbar .dropdown-item.active {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+
+  .app-navbar .dropdown-divider {
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  .app-navbar .dropdown-header,
+  .app-navbar .dropdown-item-text {
+    color: rgba(255, 255, 255, 0.55);
+  }
+}
+
 .page-header {
   display: flex;
   justify-content: space-between;
