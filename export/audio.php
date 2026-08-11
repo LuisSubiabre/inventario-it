@@ -51,7 +51,7 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $items = $stmt->fetchAll();
 
-$colCount = $incluirNotas ? 8 : 7;
+$colCount = $incluirNotas ? 6 : 7;
 $rows = '';
 foreach ($items as $item) {
     $nombre = e(trim(($item['marca'] ?? '') . ' ' . ($item['modelo'] ?? '')) ?: '—');
@@ -59,10 +59,14 @@ foreach ($items as $item) {
         . '<td>' . e($item['codigo']) . '</td>'
         . '<td>' . e($item['categoria']) . '</td>'
         . '<td>' . $nombre . '</td>'
-        . '<td>' . e($item['numero_serie'] ?? '—') . '</td>'
-        . '<td>' . e(estado_label($item['estado'])) . '</td>'
-        . '<td>' . e($item['asignado_a'] ?? '—') . '</td>'
-        . '<td>' . e($item['ubicacion'] ?? '—') . '</td>';
+        . '<td>' . e($item['numero_serie'] ?? '—') . '</td>';
+    if (!$incluirNotas) {
+        $rows .= '<td>' . e(estado_label($item['estado'])) . '</td>';
+    }
+    $rows .= '<td>' . e($item['asignado_a'] ?? '—') . '</td>';
+    if (!$incluirNotas) {
+        $rows .= '<td>' . e($item['ubicacion'] ?? '—') . '</td>';
+    }
     if ($incluirNotas) {
         $rows .= '<td>' . e($item['notas'] ?? '—') . '</td>';
     }
@@ -73,18 +77,23 @@ if ($rows === '') {
     $rows = '<tr><td colspan="' . $colCount . '">No hay ítems de audio para exportar.</td></tr>';
 }
 
-$notasTh = $incluirNotas ? '<th>Notas</th>' : '';
+if ($incluirNotas) {
+    $headerCols = '<th>Código</th><th>Categoría</th><th>Ítem</th><th>Serie</th><th>Asignado a</th><th>Notas</th>';
+} else {
+    $headerCols = '<th>Código</th><th>Categoría</th><th>Ítem</th><th>Serie</th><th>Estado</th><th>Asignado a</th><th>Ubicación</th>';
+}
+
 $body = '<p>Total: ' . count($items) . ' ítem(s)'
     . ($incluirNotas ? ' · Con notas' : '')
     . '</p>
 <table>
   <thead>
-    <tr>
-      <th>Código</th><th>Categoría</th><th>Ítem</th><th>Serie</th>
-      <th>Estado</th><th>Asignado a</th><th>Ubicación</th>' . $notasTh . '
-    </tr>
+    <tr>' . $headerCols . '</tr>
   </thead>
   <tbody>' . $rows . '</tbody>
 </table>';
 
-render_pdf(pdf_layout('Listado de audio', $body), 'audio-' . date('Ymd-His') . '.pdf');
+render_pdf(
+    pdf_layout('Listado de audio', $body, ['compact' => $incluirNotas]),
+    'audio-' . date('Ymd-His') . '.pdf'
+);
