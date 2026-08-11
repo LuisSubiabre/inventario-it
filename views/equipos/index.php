@@ -20,7 +20,11 @@ $canToggleEtiqueta = can_any(['etiquetas.imprimir', 'equipos.editar']);
     </div>
     <div class="d-flex gap-2 flex-wrap">
         <?php if (can('exportar.pdf')): ?>
-            <a class="btn btn-outline-dark" href="<?= e($exportBase) ?>">Exportar todos</a>
+            <div class="form-check form-check-inline align-self-center me-1">
+                <input class="form-check-input" type="checkbox" id="exportIncluirNotas" value="1">
+                <label class="form-check-label small" for="exportIncluirNotas">Incluir notas en PDF</label>
+            </div>
+            <a class="btn btn-outline-dark export-pdf-link" href="<?= e($exportBase) ?>">Exportar todos</a>
             <button
                 type="button"
                 class="btn btn-dark"

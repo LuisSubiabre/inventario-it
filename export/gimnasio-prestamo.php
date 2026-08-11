@@ -8,6 +8,7 @@ require_once __DIR__ . '/../includes/pdf.php';
 
 $pdo = db();
 ensure_gimnasio_prestamo_datetime($pdo);
+$incluirNotas = export_include_notas();
 
 $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
@@ -93,7 +94,7 @@ $body = '
   <tr><th>RUT</th><td>' . e($prestamo['funcionario_rut'] ?? '—') . '</td></tr>
   <tr><th>Fecha y hora</th><td>' . e(format_datetime($prestamo['fecha_prestamo'])) . ' (Punta Arenas)</td></tr>
   <tr><th>Estado</th><td>' . e(gimnasio_estado_label($prestamo['estado'])) . '</td></tr>
-  <tr><th>Notas</th><td>' . e($prestamo['notas'] ?? '—') . '</td></tr>
+  ' . ($incluirNotas ? '<tr><th>Notas</th><td>' . nl2br(e($prestamo['notas'] ?? '—')) . '</td></tr>' : '') . '
 </table>
 
 <div class="section">

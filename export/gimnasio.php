@@ -8,6 +8,7 @@ require_once __DIR__ . '/../includes/pdf.php';
 
 $pdo = db();
 ensure_gimnasio_prestamo_datetime($pdo);
+$incluirNotas = export_include_notas();
 
 $desde = trim((string) ($_GET['desde'] ?? ''));
 $hasta = trim((string) ($_GET['hasta'] ?? ''));
@@ -99,8 +100,11 @@ foreach ($prestamos as $p) {
         . '<td>' . e($p['funcionario_rut'] ?? '—') . '</td>'
         . '<td>' . e(gimnasio_estado_label($p['estado'])) . '</td>'
         . '<td>' . e(implode('; ', $lineas) ?: '—') . '</td>'
-        . '<td>' . $pendientes . '</td>'
-        . '</tr>';
+        . '<td>' . $pendientes . '</td>';
+    if ($incluirNotas) {
+        $rows .= '<td>' . e($p['notas'] ?? '—') . '</td>';
+    }
+    $rows .= '</tr>';
 
     $detalleItems = '';
     foreach ($items as $item) {
@@ -122,6 +126,7 @@ foreach ($prestamos as $p) {
         . e(format_datetime($p['fecha_prestamo']))
         . ' · ' . e(gimnasio_estado_label($p['estado']))
         . ' · RUT ' . e($p['funcionario_rut'] ?? '—')
+        . ($incluirNotas ? ' · Notas: ' . e($p['notas'] ?? '—') : '')
         . '</div>
       <table>
         <thead><tr><th>Material</th><th>Prestado</th><th>Devuelto</th><th>Pendiente</th></tr></thead>
@@ -131,7 +136,7 @@ foreach ($prestamos as $p) {
 }
 
 if ($rows === '') {
-    $rows = '<tr><td colspan="6">No hay préstamos en el período seleccionado.</td></tr>';
+    $rows = '<tr><td colspan="' . ($incluirNotas ? 7 : 6) . '">No hay préstamos en el período seleccionado.</td></tr>';
 }
 
 $totalesRows = '';
@@ -156,7 +161,9 @@ $filtroEstado = in_array($estado, ['activo', 'parcial', 'devuelto'], true)
 $body = '
 <p><strong>Período:</strong> ' . e($periodo) . ' (Punta Arenas)<br>
 <strong>Estado:</strong> ' . e($filtroEstado) . '<br>
-<strong>Total préstamos:</strong> ' . count($prestamos) . '</p>
+<strong>Total préstamos:</strong> ' . count($prestamos)
+    . ($incluirNotas ? '<br><strong>Notas:</strong> incluidas' : '')
+    . '</p>
 
 <table>
   <thead>
@@ -167,6 +174,7 @@ $body = '
       <th>Estado</th>
       <th>Materiales</th>
       <th>Pend.</th>
+      ' . ($incluirNotas ? '<th>Notas</th>' : '') . '
     </tr>
   </thead>
   <tbody>' . $rows . '</tbody>

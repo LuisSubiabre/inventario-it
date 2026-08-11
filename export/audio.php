@@ -7,6 +7,7 @@ require_permission('exportar.pdf');
 require_once __DIR__ . '/../includes/pdf.php';
 
 $pdo = db();
+$incluirNotas = export_include_notas();
 
 $ids = parse_request_ids();
 $categoriaId = isset($_GET['categoria_id']) && $_GET['categoria_id'] !== '' ? (int) $_GET['categoria_id'] : null;
@@ -50,6 +51,7 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $items = $stmt->fetchAll();
 
+$colCount = $incluirNotas ? 8 : 7;
 $rows = '';
 foreach ($items as $item) {
     $nombre = e(trim(($item['marca'] ?? '') . ' ' . ($item['modelo'] ?? '')) ?: '—');
@@ -60,20 +62,26 @@ foreach ($items as $item) {
         . '<td>' . e($item['numero_serie'] ?? '—') . '</td>'
         . '<td>' . e(estado_label($item['estado'])) . '</td>'
         . '<td>' . e($item['asignado_a'] ?? '—') . '</td>'
-        . '<td>' . e($item['ubicacion'] ?? '—') . '</td>'
-        . '</tr>';
+        . '<td>' . e($item['ubicacion'] ?? '—') . '</td>';
+    if ($incluirNotas) {
+        $rows .= '<td>' . e($item['notas'] ?? '—') . '</td>';
+    }
+    $rows .= '</tr>';
 }
 
 if ($rows === '') {
-    $rows = '<tr><td colspan="7">No hay ítems de audio para exportar.</td></tr>';
+    $rows = '<tr><td colspan="' . $colCount . '">No hay ítems de audio para exportar.</td></tr>';
 }
 
-$body = '<p>Total: ' . count($items) . ' ítem(s)</p>
+$notasTh = $incluirNotas ? '<th>Notas</th>' : '';
+$body = '<p>Total: ' . count($items) . ' ítem(s)'
+    . ($incluirNotas ? ' · Con notas' : '')
+    . '</p>
 <table>
   <thead>
     <tr>
       <th>Código</th><th>Categoría</th><th>Ítem</th><th>Serie</th>
-      <th>Estado</th><th>Asignado a</th><th>Ubicación</th>
+      <th>Estado</th><th>Asignado a</th><th>Ubicación</th>' . $notasTh . '
     </tr>
   </thead>
   <tbody>' . $rows . '</tbody>

@@ -396,6 +396,15 @@ function qr_svg(string $texto, int $size = 96): string
 }
 
 /**
+ * ¿Incluir columna/campo Notas en exportaciones PDF? (?notas=1)
+ */
+function export_include_notas(): bool
+{
+    $raw = strtolower(trim((string) ($_GET['notas'] ?? '')));
+    return in_array($raw, ['1', 'true', 'yes', 'si', 'sí'], true);
+}
+
+/**
  * Parsea ids desde ?ids=1,2,3 o ?ids[]=1&ids[]=2.
  *
  * @return list<int>

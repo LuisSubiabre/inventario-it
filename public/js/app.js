@@ -7,6 +7,22 @@
     }
   }
 
+  function wantsExportNotas() {
+    const check = document.getElementById('exportIncluirNotas');
+    return !!(check && check.checked);
+  }
+
+  function withExportNotas(url) {
+    if (!wantsExportNotas()) {
+      return url;
+    }
+    const sep = url.includes('?') ? '&' : '?';
+    if (/[?&]notas=/.test(url)) {
+      return url;
+    }
+    return url + sep + 'notas=1';
+  }
+
   function syncExportSelection() {
     const checks = Array.from(document.querySelectorAll('.export-check'));
     if (!checks.length) {
@@ -84,7 +100,22 @@
       }
 
       const sep = base.includes('?') ? '&' : '?';
-      window.location.href = base + sep + 'ids=' + encodeURIComponent(ids.join(','));
+      let url = base + sep + 'ids=' + encodeURIComponent(ids.join(','));
+      url = withExportNotas(url);
+      window.location.href = url;
+    });
+
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('a.export-pdf-link');
+      if (!link) {
+        return;
+      }
+      const href = link.getAttribute('href');
+      if (!href) {
+        return;
+      }
+      event.preventDefault();
+      window.location.href = withExportNotas(href);
     });
 
     syncExportSelection();

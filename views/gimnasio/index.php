@@ -20,9 +20,13 @@ $exportUrl = '/export/gimnasio' . ($exportQuery !== '' ? '?' . $exportQuery : ''
             <?php endif; ?>
         </p>
     </div>
-    <div class="d-flex gap-2 flex-wrap">
+    <div class="d-flex gap-2 flex-wrap align-items-center">
         <?php if (can('exportar.pdf')): ?>
-            <a class="btn btn-outline-dark" href="<?= e($exportUrl) ?>">Exportar PDF</a>
+            <div class="form-check form-check-inline me-1 mb-0">
+                <input class="form-check-input" type="checkbox" id="exportIncluirNotas" value="1">
+                <label class="form-check-label small" for="exportIncluirNotas">Incluir notas en PDF</label>
+            </div>
+            <a class="btn btn-outline-dark export-pdf-link" href="<?= e($exportUrl) ?>">Exportar PDF</a>
         <?php endif; ?>
         <?php if (can('gimnasio.materiales')): ?>
             <a class="btn btn-outline-secondary" href="/gimnasio/materiales">Materiales</a>
@@ -121,9 +125,9 @@ $exportUrl = '/export/gimnasio' . ($exportQuery !== '' ? '?' . $exportQuery : ''
                                                     <a class="dropdown-item" href="/gimnasio/editar?id=<?= $pid ?>">Editar</a>
                                                 </li>
                                             <?php endif; ?>
-                                            <?php if (can('exportar.pdf')): ?>
+                                                <?php if (can('exportar.pdf')): ?>
                                                 <li>
-                                                    <a class="dropdown-item" href="/export/gimnasio-prestamo?id=<?= $pid ?>">Exportar PDF</a>
+                                                    <a class="dropdown-item export-pdf-link" href="/export/gimnasio-prestamo?id=<?= $pid ?>">Exportar PDF</a>
                                                 </li>
                                             <?php endif; ?>
                                             <?php if (can('gimnasio.devolver') && (int) $p['pendientes'] > 0): ?>
