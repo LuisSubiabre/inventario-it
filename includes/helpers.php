@@ -112,6 +112,9 @@ function movimiento_tipo_label(string $tipo): string
         'reparacion' => 'Reparación',
         'baja' => 'Baja',
         'cambio' => 'Cambio',
+        'entrada' => 'Entrada',
+        'salida' => 'Salida',
+        'ajuste' => 'Ajuste',
         default => $tipo,
     };
 }
