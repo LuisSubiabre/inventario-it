@@ -195,6 +195,6 @@ $adminActive = nav_active_any(['/usuarios']);
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/public/js/app.js?v=7"></script>
-    <script src="/public/js/labels.js?v=2"></script>
+    <script src="/public/js/labels.js?v=3"></script>
 </body>
 </html>

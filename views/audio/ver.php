@@ -16,7 +16,19 @@
             <a class="btn btn-outline-dark export-pdf-link" href="/export/audio-item?id=<?= (int) $item['id'] ?>">Exportar PDF</a>
         <?php endif; ?>
         <?php if (can('etiquetas.imprimir')): ?>
-            <a class="btn btn-outline-dark" href="/etiquetas/imprimir-audio?id=<?= (int) $item['id'] ?>" target="_blank">Imprimir etiqueta</a>
+            <div class="dropdown">
+                <button class="btn btn-outline-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    Imprimir etiqueta
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                    <li>
+                        <a class="dropdown-item" href="/etiquetas/imprimir-audio?id=<?= (int) $item['id'] ?>" target="_blank">Tamaño normal</a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" href="/etiquetas/imprimir-audio?id=<?= (int) $item['id'] ?>&tamano=cable" target="_blank">Mini (cables)</a>
+                    </li>
+                </ul>
+            </div>
         <?php endif; ?>
         <?php if (can('audio.devolver') && $item['estado'] === 'asignado'): ?>
             <a class="btn btn-warning" href="/audio/devolver?id=<?= (int) $item['id'] ?>">Registrar devolución</a>
