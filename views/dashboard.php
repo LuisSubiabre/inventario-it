@@ -8,93 +8,176 @@
 /** @var array $ultimosEquipos */
 /** @var array $ultimosInsumos */
 /** @var array $ultimosAudio */
+
+$fmtFecha = static fn (string $fecha): string => date('d/m/Y H:i', strtotime($fecha));
+
+$actividad = [
+    [
+        'titulo' => 'Equipos',
+        'icono' => 'bi-laptop',
+        'items' => $ultimosEquipos,
+        'href' => '/equipos',
+        'nombre' => static fn (array $m): string => $m['codigo'] . (trim(($m['marca'] ?? '') . ' ' . ($m['modelo'] ?? '')) !== '' ? ' · ' . trim(($m['marca'] ?? '') . ' ' . ($m['modelo'] ?? '')) : ''),
+    ],
+    [
+        'titulo' => 'Audio',
+        'icono' => 'bi-speaker',
+        'items' => $ultimosAudio,
+        'href' => '/audio',
+        'nombre' => static fn (array $m): string => $m['codigo'] . (trim(($m['marca'] ?? '') . ' ' . ($m['modelo'] ?? '')) !== '' ? ' · ' . trim(($m['marca'] ?? '') . ' ' . ($m['modelo'] ?? '')) : ''),
+    ],
+    [
+        'titulo' => 'Insumos',
+        'icono' => 'bi-box-seam',
+        'items' => $ultimosInsumos,
+        'href' => '/insumos',
+        'nombre' => static fn (array $m): string => $m['nombre'] . ' · ' . (int) $m['cantidad'] . ' u.',
+    ],
+];
 ?>
 <div class="page-header">
     <div>
         <h1 class="h3 mb-1">Panel de inventario</h1>
-        <p class="text-muted mb-0">Resumen de equipos IT, audio e insumos.</p>
+        <p class="text-body-secondary mb-0">Resumen de equipos IT, audio e insumos.</p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
-        <?php if (can('equipos.crear')): ?>
-            <a class="btn btn-primary" href="/equipos/crear">Nuevo equipo</a>
-        <?php endif; ?>
-        <?php if (can('audio.crear')): ?>
-            <a class="btn btn-outline-primary" href="/audio/crear">Nuevo audio</a>
-        <?php endif; ?>
-        <?php if (can('insumos.crear')): ?>
-            <a class="btn btn-outline-secondary" href="/insumos/crear">Nuevo insumo</a>
-        <?php endif; ?>
         <?php if (can('exportar.pdf')): ?>
-            <a class="btn btn-outline-dark" href="/export/equipos">Exportar equipos PDF</a>
-            <a class="btn btn-outline-dark" href="/export/audio">Exportar audio PDF</a>
-            <a class="btn btn-outline-dark" href="/export/insumos">Exportar insumos PDF</a>
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Exportar PDF
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                    <li><a class="dropdown-item" href="/export/equipos"><i class="bi bi-laptop" aria-hidden="true"></i>Equipos</a></li>
+                    <li><a class="dropdown-item" href="/export/audio"><i class="bi bi-speaker" aria-hidden="true"></i>Audio</a></li>
+                    <li><a class="dropdown-item" href="/export/insumos"><i class="bi bi-box-seam" aria-hidden="true"></i>Insumos</a></li>
+                </ul>
+            </div>
+        <?php endif; ?>
+        <?php if (can_any(['equipos.crear', 'audio.crear', 'insumos.crear'])): ?>
+            <div class="dropdown">
+                <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                    <?php if (can('equipos.crear')): ?>
+                        <li><a class="dropdown-item" href="/equipos/crear"><i class="bi bi-laptop" aria-hidden="true"></i>Equipo</a></li>
+                    <?php endif; ?>
+                    <?php if (can('audio.crear')): ?>
+                        <li><a class="dropdown-item" href="/audio/crear"><i class="bi bi-speaker" aria-hidden="true"></i>Ítem de audio</a></li>
+                    <?php endif; ?>
+                    <?php if (can('insumos.crear')): ?>
+                        <li><a class="dropdown-item" href="/insumos/crear"><i class="bi bi-box-seam" aria-hidden="true"></i>Insumo</a></li>
+                    <?php endif; ?>
+                </ul>
+            </div>
         <?php endif; ?>
     </div>
 </div>
 
 <div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3">
-        <div class="card text-center h-100">
-            <div class="card-body">
-                <div class="text-muted small">Equipos IT</div>
-                <div class="fs-3 fw-semibold"><?= (int) $totalEquipos ?></div>
+    <div class="col-6 col-xl-3">
+        <a class="stat-link" href="/equipos">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <span class="stat-icon is-blue"><i class="bi bi-laptop" aria-hidden="true"></i></span>
+                    <div>
+                        <div class="stat-label">Equipos IT</div>
+                        <div class="stat-value"><?= (int) $totalEquipos ?></div>
+                        <div class="stat-sub"><?= (int) $totalesEstado['asignado'] ?> asignados</div>
+                    </div>
+                </div>
             </div>
-        </div>
+        </a>
     </div>
-    <div class="col-6 col-lg-3">
-        <div class="card text-center h-100">
-            <div class="card-body">
-                <div class="text-muted small">Audio</div>
-                <div class="fs-3 fw-semibold"><?= (int) $totalAudio ?></div>
-                <div class="small text-muted"><?= (int) $totalesAudioEstado['disponible'] ?> disponibles</div>
+    <div class="col-6 col-xl-3">
+        <a class="stat-link" href="/equipos?estado=disponible">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <span class="stat-icon is-green"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+                    <div>
+                        <div class="stat-label">Equipos disponibles</div>
+                        <div class="stat-value"><?= (int) $totalesEstado['disponible'] ?></div>
+                        <div class="stat-sub"><?= (int) $totalesEstado['reparacion'] ?> en reparación</div>
+                    </div>
+                </div>
             </div>
-        </div>
+        </a>
     </div>
-    <div class="col-6 col-lg-3">
-        <div class="card text-center h-100">
-            <div class="card-body">
-                <div class="text-muted small">Equipos disponibles</div>
-                <div class="fs-3 fw-semibold"><?= (int) $totalesEstado['disponible'] ?></div>
+    <div class="col-6 col-xl-3">
+        <a class="stat-link" href="/audio">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <span class="stat-icon is-violet"><i class="bi bi-speaker" aria-hidden="true"></i></span>
+                    <div>
+                        <div class="stat-label">Audio</div>
+                        <div class="stat-value"><?= (int) $totalAudio ?></div>
+                        <div class="stat-sub"><?= (int) $totalesAudioEstado['disponible'] ?> disponibles</div>
+                    </div>
+                </div>
             </div>
-        </div>
+        </a>
     </div>
-    <div class="col-6 col-lg-3">
-        <div class="card text-center h-100">
-            <div class="card-body">
-                <div class="text-muted small">Insumos</div>
-                <div class="fs-3 fw-semibold"><?= (int) $totalInsumos ?></div>
+    <div class="col-6 col-xl-3">
+        <a class="stat-link" href="/insumos">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <span class="stat-icon is-amber"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+                    <div>
+                        <div class="stat-label">Insumos</div>
+                        <div class="stat-value"><?= (int) $totalInsumos ?></div>
+                        <div class="stat-sub">
+                            <?php if ($stockBajo): ?>
+                                <span class="text-warning-emphasis"><?= count($stockBajo) ?> con stock bajo</span>
+                            <?php else: ?>
+                                Stock al día
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
             </div>
-        </div>
+        </a>
     </div>
 </div>
 
-<div class="card mb-4">
+<div class="card card-table mb-4">
+    <div class="card-header d-flex align-items-center justify-content-between gap-2">
+        <h2 class="card-header-title">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Insumos con stock bajo
+        </h2>
+        <?php if ($stockBajo): ?>
+            <a class="small text-decoration-none" href="/insumos?bajo=1">Ver todos</a>
+        <?php endif; ?>
+    </div>
     <div class="card-body">
-        <h2 class="h5">Insumos con stock bajo</h2>
         <?php if (!$stockBajo): ?>
-            <p class="text-muted mb-0">No hay insumos por debajo del mínimo.</p>
+            <div class="empty-state text-center text-body-secondary">
+                <i class="bi bi-check2-circle fs-3 d-block mb-1 text-success" aria-hidden="true"></i>
+                No hay insumos por debajo del mínimo.
+            </div>
         <?php else: ?>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle">
                     <thead>
                         <tr>
                             <th>Insumo</th>
                             <th>Categoría</th>
                             <th>Stock</th>
                             <th>Mínimo</th>
-                            <th></th>
+                            <th class="text-end"></th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach ($stockBajo as $item): ?>
                             <tr>
-                                <td><?= e($item['nombre']) ?></td>
-                                <td><?= e($item['categoria']) ?></td>
-                                <td><span class="badge text-bg-warning"><?= (int) $item['stock'] ?> <?= e($item['unidad']) ?></span></td>
+                                <td class="fw-semibold"><?= e($item['nombre']) ?></td>
+                                <td class="text-body-secondary"><?= e($item['categoria']) ?></td>
+                                <td><span class="badge badge-dot text-bg-warning"><?= (int) $item['stock'] ?> <?= e($item['unidad']) ?></span></td>
                                 <td><?= (int) $item['stock_minimo'] ?></td>
-                                <td>
+                                <td class="text-end">
                                     <?php if (can('insumos.ajustar')): ?>
-                                        <a class="btn btn-sm btn-primary" href="/insumos/ajustar?id=<?= (int) $item['id'] ?>">Ajustar</a>
+                                        <a class="btn btn-sm btn-outline-primary" href="/insumos/ajustar?id=<?= (int) $item['id'] ?>">
+                                            <i class="bi bi-sliders" aria-hidden="true"></i> Ajustar
+                                        </a>
                                     <?php endif; ?>
                                 </td>
                             </tr>
@@ -107,99 +190,36 @@
 </div>
 
 <div class="row g-3">
-    <div class="col-lg-4">
-        <div class="card h-100">
-            <div class="card-body">
-                <h2 class="h5">Últimos movimientos de equipos</h2>
-                <?php if (!$ultimosEquipos): ?>
-                    <p class="text-muted mb-0">Aún no hay movimientos.</p>
+    <?php foreach ($actividad as $bloque): ?>
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header d-flex align-items-center justify-content-between gap-2">
+                    <h2 class="card-header-title">
+                        <i class="bi <?= e($bloque['icono']) ?>" aria-hidden="true"></i>
+                        Últimos movimientos · <?= e($bloque['titulo']) ?>
+                    </h2>
+                </div>
+                <?php if (!$bloque['items']): ?>
+                    <div class="card-body text-center text-body-secondary py-4">Aún no hay movimientos.</div>
                 <?php else: ?>
-                    <div class="table-responsive">
-                        <table class="table table-sm table-hover mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Fecha</th>
-                                    <th>Equipo</th>
-                                    <th>Tipo</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($ultimosEquipos as $mov): ?>
-                                    <tr>
-                                        <td><?= e(date('d/m/Y H:i', strtotime($mov['created_at']))) ?></td>
-                                        <td><?= e($mov['codigo']) ?></td>
-                                        <td><?= e($mov['tipo']) ?></td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    </div>
+                    <ul class="activity-list">
+                        <?php foreach ($bloque['items'] as $mov): ?>
+                            <?php [$movIcon, $movColor] = movimiento_tipo_icon((string) $mov['tipo']); ?>
+                            <li class="activity-item">
+                                <span class="stat-icon <?= $movColor ?>" style="width:2rem;height:2rem;font-size:0.95rem;border-radius:0.5rem">
+                                    <i class="bi <?= $movIcon ?>" aria-hidden="true"></i>
+                                </span>
+                                <div class="activity-main">
+                                    <div class="activity-title"><?= e($bloque['nombre']($mov)) ?></div>
+                                    <div class="activity-meta">
+                                        <?= e(movimiento_tipo_label((string) $mov['tipo'])) ?> · <?= e($fmtFecha($mov['created_at'])) ?>
+                                    </div>
+                                </div>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
                 <?php endif; ?>
             </div>
         </div>
-    </div>
-    <div class="col-lg-4">
-        <div class="card h-100">
-            <div class="card-body">
-                <h2 class="h5">Últimos movimientos de audio</h2>
-                <?php if (!$ultimosAudio): ?>
-                    <p class="text-muted mb-0">Aún no hay movimientos.</p>
-                <?php else: ?>
-                    <div class="table-responsive">
-                        <table class="table table-sm table-hover mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Fecha</th>
-                                    <th>Ítem</th>
-                                    <th>Tipo</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($ultimosAudio as $mov): ?>
-                                    <tr>
-                                        <td><?= e(date('d/m/Y H:i', strtotime($mov['created_at']))) ?></td>
-                                        <td><?= e($mov['codigo']) ?></td>
-                                        <td><?= e($mov['tipo']) ?></td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                <?php endif; ?>
-            </div>
-        </div>
-    </div>
-    <div class="col-lg-4">
-        <div class="card h-100">
-            <div class="card-body">
-                <h2 class="h5">Últimos movimientos de insumos</h2>
-                <?php if (!$ultimosInsumos): ?>
-                    <p class="text-muted mb-0">Aún no hay movimientos.</p>
-                <?php else: ?>
-                    <div class="table-responsive">
-                        <table class="table table-sm table-hover mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Fecha</th>
-                                    <th>Insumo</th>
-                                    <th>Tipo</th>
-                                    <th>Cant.</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($ultimosInsumos as $mov): ?>
-                                    <tr>
-                                        <td><?= e(date('d/m/Y H:i', strtotime($mov['created_at']))) ?></td>
-                                        <td><?= e($mov['nombre']) ?></td>
-                                        <td><?= e($mov['tipo']) ?></td>
-                                        <td><?= (int) $mov['cantidad'] ?></td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                <?php endif; ?>
-            </div>
-        </div>
-    </div>
+    <?php endforeach; ?>
 </div>

@@ -100,7 +100,23 @@ function movimiento_tipo_label(string $tipo): string
         'reparacion' => 'Reparación',
         'baja' => 'Baja',
         'cambio' => 'Cambio',
-        default => $tipo,
+        'entrada' => 'Entrada',
+        'salida' => 'Salida',
+        'ajuste' => 'Ajuste',
+        default => ucfirst($tipo),
+    };
+}
+
+/** Ícono y color (Bootstrap Icons) para un tipo de movimiento. */
+function movimiento_tipo_icon(string $tipo): array
+{
+    return match ($tipo) {
+        'alta', 'entrada' => ['bi-plus-circle', 'is-green'],
+        'asignacion' => ['bi-person-check', 'is-blue'],
+        'devolucion' => ['bi-arrow-return-left', 'is-violet'],
+        'reparacion' => ['bi-tools', 'is-amber'],
+        'baja', 'salida' => ['bi-dash-circle', 'is-amber'],
+        default => ['bi-pencil', 'is-blue'],
     };
 }
 

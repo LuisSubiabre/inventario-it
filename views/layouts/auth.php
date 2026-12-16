@@ -11,13 +11,22 @@ $flash = flash_get();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($title) ?> · <?= e($appName) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/public/css/app.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/public/css/app.css?v=2">
 </head>
-<body class="bg-light">
+<body class="auth-body">
     <div class="container min-vh-100 d-flex flex-column justify-content-center py-4">
         <div class="row justify-content-center w-100">
-            <div class="col-12 col-sm-10 col-md-6 col-lg-4">
-                <h1 class="h3 text-center mb-4"><?= e($appName) ?></h1>
+            <div class="col-12 col-sm-9 col-md-6 col-lg-5 col-xl-4">
+                <div class="auth-brand">
+                    <span class="app-brand-mark"><i class="bi bi-box-seam-fill" aria-hidden="true"></i></span>
+                    <div>
+                        <h1 class="auth-brand-name"><?= e($appName) ?></h1>
+                        <?php if (!empty($orgName)): ?>
+                            <div class="auth-brand-org"><?= e($orgName) ?></div>
+                        <?php endif; ?>
+                    </div>
+                </div>
 
                 <?php if ($flash): ?>
                     <div class="alert alert-<?= flash_bootstrap_class($flash['type']) ?>" role="alert">

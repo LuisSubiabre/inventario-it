@@ -12,58 +12,118 @@ $flash = flash_get();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($title) ?> · <?= e($appName) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/public/css/app.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/public/css/app.css?v=2">
 </head>
-<body class="bg-light d-flex flex-column min-vh-100">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container">
-            <a class="navbar-brand fw-semibold" href="/"><?= e($appName) ?></a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Menú">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="mainNav">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item"><a class="nav-link <?= nav_active('/') ?>" href="/">Inicio</a></li>
-                    <li class="nav-item"><a class="nav-link <?= nav_active('/equipos') ?>" href="/equipos">Equipos</a></li>
-                    <li class="nav-item"><a class="nav-link <?= nav_active('/audio') ?>" href="/audio">Audio</a></li>
-                    <li class="nav-item"><a class="nav-link <?= nav_active('/insumos') ?>" href="/insumos">Insumos</a></li>
-                    <li class="nav-item"><a class="nav-link <?= nav_active('/categorias') ?>" href="/categorias">Categorías</a></li>
-                    <li class="nav-item"><a class="nav-link <?= nav_active('/ubicaciones') ?>" href="/ubicaciones">Ubicaciones</a></li>
-                    <?php if (can('etiquetas.imprimir')): ?>
-                        <li class="nav-item"><a class="nav-link <?= nav_active('/etiquetas') ?>" href="/etiquetas">Etiquetas</a></li>
-                    <?php endif; ?>
-                    <?php if (is_admin()): ?>
-                        <li class="nav-item"><a class="nav-link <?= nav_active('/usuarios') ?>" href="/usuarios">Usuarios</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/backup/descargar">Respaldo SQL</a></li>
-                    <?php endif; ?>
+<body class="app-body">
+    <?php
+    $navSections = [
+        'Inventario' => [
+            ['/', 'Inicio', 'bi-grid-1x2', true],
+            ['/equipos', 'Equipos', 'bi-laptop', true],
+            ['/audio', 'Audio', 'bi-speaker', true],
+            ['/insumos', 'Insumos', 'bi-box-seam', true],
+        ],
+        'Gestión' => [
+            ['/etiquetas', 'Etiquetas', 'bi-qr-code', can('etiquetas.imprimir')],
+            ['/categorias', 'Categorías', 'bi-tags', true],
+            ['/ubicaciones', 'Ubicaciones', 'bi-geo-alt', true],
+        ],
+        'Administración' => [
+            ['/usuarios', 'Usuarios', 'bi-people', is_admin()],
+            ['/backup/descargar', 'Respaldo SQL', 'bi-database-down', is_admin()],
+        ],
+    ];
+    $initials = '';
+    if ($currentUser) {
+        foreach (array_slice(preg_split('/\s+/', trim($currentUser['nombre'])) ?: [], 0, 2) as $part) {
+            $initials .= mb_strtoupper(mb_substr($part, 0, 1));
+        }
+    }
+    ?>
+    <aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="appSidebar" aria-labelledby="appSidebarLabel">
+        <div class="app-sidebar-brand">
+            <a href="/" class="app-brand-link" id="appSidebarLabel">
+                <span class="app-brand-mark"><i class="bi bi-box-seam-fill" aria-hidden="true"></i></span>
+                <span class="app-brand-text">
+                    <span class="app-brand-name"><?= e($appName) ?></span>
+                    <span class="app-brand-org"><?= e($orgName) ?></span>
+                </span>
+            </a>
+            <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Cerrar menú"></button>
+        </div>
+        <nav class="app-nav" aria-label="Navegación principal">
+            <?php foreach ($navSections as $section => $links): ?>
+                <?php $visible = array_filter($links, static fn ($l) => $l[3]); ?>
+                <?php if (!$visible) { continue; } ?>
+                <div class="app-nav-section"><?= e($section) ?></div>
+                <ul class="app-nav-list">
+                    <?php foreach ($visible as [$href, $label, $icon]): ?>
+                        <?php $active = $href === '/backup/descargar' ? '' : nav_active($href); ?>
+                        <li>
+                            <a class="app-nav-link <?= $active ?>" href="<?= e($href) ?>" <?= $active ? 'aria-current="page"' : '' ?>>
+                                <i class="bi <?= e($icon) ?>" aria-hidden="true"></i>
+                                <span><?= e($label) ?></span>
+                            </a>
+                        </li>
+                    <?php endforeach; ?>
                 </ul>
-                <?php if ($currentUser): ?>
-                    <div class="d-flex align-items-center gap-2 text-white-50">
-                        <span class="small text-white"><?= e($currentUser['nombre']) ?></span>
-                        <span class="badge text-bg-secondary"><?= e(role_label($currentUser['rol'])) ?></span>
-                        <a class="btn btn-outline-light btn-sm" href="/logout">Salir</a>
-                    </div>
-                <?php endif; ?>
-            </div>
+            <?php endforeach; ?>
+        </nav>
+        <div class="app-sidebar-footer">
+            Desarrollado por
+            <a href="https://github.com/LuisSubiabre" target="_blank" rel="noopener noreferrer">Luis Subiabre</a>
         </div>
-    </nav>
+    </aside>
 
-    <main class="container py-4 flex-grow-1">
-        <?php if ($flash): ?>
-            <div class="alert alert-<?= flash_bootstrap_class($flash['type']) ?>" role="alert">
-                <?= e($flash['message']) ?>
-            </div>
-        <?php endif; ?>
+    <div class="app-main">
+        <header class="app-topbar">
+            <button class="btn app-topbar-toggle d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#appSidebar" aria-controls="appSidebar" aria-label="Abrir menú">
+                <i class="bi bi-list" aria-hidden="true"></i>
+            </button>
+            <a class="app-topbar-brand d-lg-none" href="/"><?= e($appName) ?></a>
+            <?php if ($currentUser): ?>
+                <div class="dropdown ms-auto">
+                    <button class="app-user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="app-avatar" aria-hidden="true"><?= e($initials ?: '?') ?></span>
+                        <span class="app-user-meta d-none d-sm-flex">
+                            <span class="app-user-name"><?= e($currentUser['nombre']) ?></span>
+                            <span class="app-user-role"><?= e(role_label($currentUser['rol'])) ?></span>
+                        </span>
+                        <i class="bi bi-chevron-down small text-body-secondary" aria-hidden="true"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <li class="px-3 py-2 d-sm-none">
+                            <div class="fw-semibold"><?= e($currentUser['nombre']) ?></div>
+                            <div class="small text-body-secondary"><?= e(role_label($currentUser['rol'])) ?></div>
+                        </li>
+                        <li class="d-sm-none"><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item" href="/logout"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Cerrar sesión</a>
+                        </li>
+                    </ul>
+                </div>
+            <?php endif; ?>
+        </header>
 
-        <?= $content ?>
-    </main>
+        <main class="app-content">
+            <?php if ($flash): ?>
+                <?php $flashClass = flash_bootstrap_class($flash['type']); ?>
+                <div class="alert alert-<?= $flashClass ?> alert-dismissible fade show app-alert" role="alert">
+                    <i class="bi <?= match ($flashClass) {
+                        'success' => 'bi-check-circle-fill',
+                        'danger' => 'bi-exclamation-octagon-fill',
+                        'warning' => 'bi-exclamation-triangle-fill',
+                        default => 'bi-info-circle-fill',
+                    } ?>" aria-hidden="true"></i>
+                    <span><?= e($flash['message']) ?></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                </div>
+            <?php endif; ?>
 
-    <footer class="border-top py-3 mt-auto">
-        <div class="container text-center text-muted small">
-            Inventario IT y audio · Desarrollado por:
-            <a href="https://github.com/LuisSubiabre" target="_blank" rel="noopener noreferrer" class="link-secondary">Luis Subiabre</a>
-        </div>
-    </footer>
+            <?= $content ?>
+        </main>
+    </div>
 
     <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">

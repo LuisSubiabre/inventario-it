@@ -16,43 +16,32 @@ $canToggleEtiqueta = can_any(['etiquetas.imprimir', 'audio.editar']);
 <div class="page-header">
     <div>
         <h1 class="h3 mb-1">Audio</h1>
-        <p class="text-muted mb-0">Inventario de micrófonos, cables, cajas directas y más.</p>
+        <p class="text-body-secondary mb-0">Inventario de micrófonos, cables, cajas directas y más.</p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
         <?php if (can('exportar.pdf')): ?>
-            <a class="btn btn-outline-dark" href="<?= e($exportBase) ?>">Exportar todos</a>
-            <button
-                type="button"
-                class="btn btn-dark"
-                id="btnExportSelected"
-                data-export-url="/export/audio"
-                disabled
-            >Exportar seleccionados</button>
-            <button
-                type="button"
-                class="btn btn-outline-primary"
-                id="btnActaEntrega"
-                data-acta-tipo="audio"
-                disabled
-            >Acta de entrega</button>
+            <a class="btn btn-outline-secondary" href="<?= e($exportBase) ?>"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Exportar listado</a>
         <?php endif; ?>
         <?php if (can('etiquetas.imprimir')): ?>
-            <a class="btn btn-outline-secondary" href="/etiquetas/audio">Imprimir etiquetas</a>
+            <a class="btn btn-outline-secondary" href="/etiquetas/audio"><i class="bi bi-qr-code" aria-hidden="true"></i> Etiquetas</a>
         <?php endif; ?>
         <?php if (can('audio.crear')): ?>
-            <a class="btn btn-primary" href="/audio/crear">Nuevo ítem</a>
+            <a class="btn btn-primary" href="/audio/crear"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo ítem</a>
         <?php endif; ?>
     </div>
 </div>
 
-<div class="card mb-3">
+<div class="card filter-card mb-3">
     <div class="card-body">
         <form method="get" class="row g-3 align-items-end">
-            <div class="col-md-2">
+            <div class="col-12 col-lg-3">
                 <label class="form-label" for="q">Buscar</label>
-                <input class="form-control" type="text" id="q" name="q" value="<?= e($filters['q']) ?>" placeholder="Código, marca, serie...">
+                <div class="input-icon">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input class="form-control" type="search" id="q" name="q" value="<?= e($filters['q']) ?>" placeholder="Código, marca, serie...">
+                </div>
             </div>
-            <div class="col-md-2">
+            <div class="col-6 col-md-3 col-lg">
                 <label class="form-label" for="categoria_id">Categoría</label>
                 <select class="form-select" id="categoria_id" name="categoria_id">
                     <option value="">Todas</option>
@@ -63,7 +52,7 @@ $canToggleEtiqueta = can_any(['etiquetas.imprimir', 'audio.editar']);
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="col-md-2">
+            <div class="col-6 col-md-3 col-lg">
                 <label class="form-label" for="estado">Estado</label>
                 <select class="form-select" id="estado" name="estado">
                     <option value="">Todos</option>
@@ -74,7 +63,7 @@ $canToggleEtiqueta = can_any(['etiquetas.imprimir', 'audio.editar']);
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="col-md-2">
+            <div class="col-6 col-md-3 col-lg">
                 <label class="form-label" for="ubicacion_id">Ubicación</label>
                 <select class="form-select" id="ubicacion_id" name="ubicacion_id">
                     <option value="">Todas</option>
@@ -85,7 +74,7 @@ $canToggleEtiqueta = can_any(['etiquetas.imprimir', 'audio.editar']);
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="col-md-2">
+            <div class="col-6 col-md-3 col-lg">
                 <label class="form-label" for="etiqueta">Etiqueta</label>
                 <select class="form-select" id="etiqueta" name="etiqueta">
                     <option value="" <?= ($filters['etiqueta'] ?? '') === '' ? 'selected' : '' ?>>Todas</option>
@@ -93,32 +82,43 @@ $canToggleEtiqueta = can_any(['etiquetas.imprimir', 'audio.editar']);
                     <option value="0" <?= ($filters['etiqueta'] ?? '') === '0' ? 'selected' : '' ?>>Pendiente</option>
                 </select>
             </div>
-            <div class="col-md-2">
+            <div class="col-12 col-lg-auto">
                 <div class="d-flex gap-2">
-                    <button class="btn btn-primary" type="submit">Filtrar</button>
-                    <a class="btn btn-outline-secondary" href="/audio">Limpiar</a>
+                    <button class="btn btn-primary" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrar</button>
+                    <a class="btn btn-outline-secondary" href="/audio" title="Limpiar filtros"><i class="bi bi-x-lg" aria-hidden="true"></i> Limpiar</a>
                 </div>
             </div>
         </form>
     </div>
 </div>
 
-<div class="card">
+<div class="card card-table">
     <?php if (can('exportar.pdf') && $items): ?>
-        <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <div class="form-check mb-0">
-                <input class="form-check-input" type="checkbox" id="selectAllExport">
-                <label class="form-check-label" for="selectAllExport">Seleccionar todos</label>
+        <div class="card-header selection-bar">
+            <div class="d-flex align-items-center gap-3">
+                <div class="form-check mb-0">
+                    <input class="form-check-input" type="checkbox" id="selectAllExport">
+                    <label class="form-check-label" for="selectAllExport">Seleccionar todos</label>
+                </div>
+                <span class="text-body-secondary small" id="exportSelectedCount">0 seleccionados</span>
             </div>
-            <span class="text-muted small" id="exportSelectedCount">0 seleccionados</span>
+            <div class="selection-bar-actions">
+                <button type="button" class="btn btn-sm btn-dark" id="btnExportSelected" data-export-url="/export/audio" disabled>Exportar seleccionados</button>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="btnActaEntrega" data-acta-tipo="audio" disabled>
+                    Acta de entrega
+                </button>
+            </div>
         </div>
     <?php endif; ?>
     <div class="card-body">
         <?php if (!$items): ?>
-            <p class="text-muted mb-0">No hay ítems con esos filtros.</p>
+            <div class="empty-state text-center text-body-secondary">
+                <i class="bi bi-inbox fs-3 d-block mb-1" aria-hidden="true"></i>
+                No hay ítems con esos filtros.
+            </div>
         <?php else: ?>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle">
                     <thead>
                         <tr>
                             <?php if (can('exportar.pdf')): ?>
@@ -144,11 +144,11 @@ $canToggleEtiqueta = can_any(['etiquetas.imprimir', 'audio.editar']);
                                         <input class="form-check-input export-check" type="checkbox" value="<?= (int) $item['id'] ?>">
                                     </td>
                                 <?php endif; ?>
-                                <td><a href="/audio/ver?id=<?= (int) $item['id'] ?>"><?= e($item['codigo']) ?></a></td>
+                                <td><a class="code-link" href="/audio/ver?id=<?= (int) $item['id'] ?>"><?= e($item['codigo']) ?></a></td>
                                 <td><?= e($item['categoria']) ?></td>
                                 <td><?= e(trim(($item['marca'] ?? '') . ' ' . ($item['modelo'] ?? '')) ?: '—') ?></td>
-                                <td><?= e($item['numero_serie'] ?? '—') ?></td>
-                                <td><span class="badge <?= estado_badge_class($item['estado']) ?>"><?= e(estado_label($item['estado'])) ?></span></td>
+                                <td class="text-nowrap text-body-secondary small"><?= e($item['numero_serie'] ?? '—') ?></td>
+                                <td><span class="badge badge-dot <?= estado_badge_class($item['estado']) ?>"><?= e(estado_label($item['estado'])) ?></span></td>
                                 <td><?= e($item['asignado_a'] ?? '—') ?></td>
                                 <td><?= e($item['ubicacion'] ?? '—') ?></td>
                                 <td class="text-center">
@@ -172,22 +172,23 @@ $canToggleEtiqueta = can_any(['etiquetas.imprimir', 'audio.editar']);
                                             type="button"
                                             data-bs-toggle="dropdown"
                                             aria-expanded="false"
+                                            aria-label="Acciones"
                                         >
-                                            Acciones
+                                            <i class="bi bi-three-dots" aria-hidden="true"></i>
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                                             <li>
-                                                <a class="dropdown-item" href="/audio/ver?id=<?= (int) $item['id'] ?>">Ver detalle</a>
+                                                <a class="dropdown-item" href="/audio/ver?id=<?= (int) $item['id'] ?>"><i class="bi bi-eye" aria-hidden="true"></i>Ver detalle</a>
                                             </li>
                                             <?php if (can('audio.editar')): ?>
                                                 <li>
-                                                    <a class="dropdown-item" href="/audio/editar?id=<?= (int) $item['id'] ?>">Editar</a>
+                                                    <a class="dropdown-item" href="/audio/editar?id=<?= (int) $item['id'] ?>"><i class="bi bi-pencil" aria-hidden="true"></i>Editar</a>
                                                 </li>
                                             <?php endif; ?>
                                             <?php if (can('audio.devolver') && $item['estado'] === 'asignado'): ?>
                                                 <li><hr class="dropdown-divider"></li>
                                                 <li>
-                                                    <a class="dropdown-item" href="/audio/devolver?id=<?= (int) $item['id'] ?>">Devolver</a>
+                                                    <a class="dropdown-item" href="/audio/devolver?id=<?= (int) $item['id'] ?>"><i class="bi bi-arrow-return-left" aria-hidden="true"></i>Devolver</a>
                                                 </li>
                                             <?php endif; ?>
                                         </ul>

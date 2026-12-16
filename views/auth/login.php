@@ -2,10 +2,10 @@
 /** @var array $errors */
 /** @var string $usuario */
 ?>
-<div class="card shadow-sm">
-    <div class="card-body p-4">
-        <h2 class="h4 mb-1">Iniciar sesión</h2>
-        <p class="text-muted mb-3">Accede al inventario de equipo informático.</p>
+<div class="card auth-card">
+    <div class="card-body p-4 p-sm-5">
+        <h2 class="h4 fw-bold mb-1">Iniciar sesión</h2>
+        <p class="text-body-secondary mb-4">Ingresa con tu cuenta para acceder al inventario.</p>
 
         <?php if ($errors): ?>
             <div class="alert alert-danger">
@@ -18,13 +18,21 @@
         <form method="post" action="/login">
             <div class="mb-3">
                 <label class="form-label" for="usuario">Usuario</label>
-                <input class="form-control" type="text" id="usuario" name="usuario" required autofocus value="<?= e($usuario) ?>" autocomplete="username">
+                <div class="input-icon">
+                    <i class="bi bi-person" aria-hidden="true"></i>
+                    <input class="form-control form-control-lg" type="text" id="usuario" name="usuario" required autofocus value="<?= e($usuario) ?>" autocomplete="username">
+                </div>
             </div>
-            <div class="mb-3">
+            <div class="mb-4">
                 <label class="form-label" for="password">Contraseña</label>
-                <input class="form-control" type="password" id="password" name="password" required autocomplete="current-password">
+                <div class="input-icon">
+                    <i class="bi bi-lock" aria-hidden="true"></i>
+                    <input class="form-control form-control-lg" type="password" id="password" name="password" required autocomplete="current-password">
+                </div>
             </div>
-            <button class="btn btn-primary w-100" type="submit">Entrar</button>
+            <button class="btn btn-primary btn-lg w-100" type="submit">
+                Entrar <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
         </form>
     </div>
 </div>
