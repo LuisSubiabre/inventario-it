@@ -1,6 +1,9 @@
 RewriteEngine On
 RewriteBase /
 
+# Rutas inexistentes: página 404 propia (con el estilo y tema de la app)
+ErrorDocument 404 /404.php
+
 # Bloquear acceso directo a includes, views, db y vendor
 RewriteRule ^includes/ - [F,L]
 RewriteRule ^views/ - [F,L]

@@ -1008,3 +1008,62 @@
   color: var(--acento-800);
   white-space: nowrap;
 }
+
+/* ---------- Página 404 ---------- */
+.error-page {
+  max-width: 34rem;
+  margin: 2rem auto;
+  overflow: hidden;
+  text-align: center;
+  border-radius: var(--app-radius);
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  box-shadow: 0 1px 2px var(--app-shadow);
+}
+
+.auth-body .error-page {
+  margin: 0;
+  border: 0;
+}
+
+.error-art {
+  position: relative;
+  height: 10rem;
+  background: var(--estrecho);
+  overflow: hidden;
+}
+
+.error-art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.85;
+}
+
+.error-code {
+  position: absolute;
+  left: 1.5rem;
+  bottom: 0.75rem;
+  font-size: 3.25rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--coiron);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.error-body {
+  padding: 1.75rem 1.5rem 2rem;
+}
+
+.error-ruta code {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--app-text-2);
+  background: var(--app-surface-3);
+}

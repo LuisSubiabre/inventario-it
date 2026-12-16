@@ -13,7 +13,7 @@ require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/temas.php';
 
-$publicScripts = ['login.php', 'consulta.php'];
+$publicScripts = ['login.php', 'consulta.php', '404.php'];
 $script = basename($_SERVER['SCRIPT_NAME'] ?? '');
 
 if (!in_array($script, $publicScripts, true)) {
