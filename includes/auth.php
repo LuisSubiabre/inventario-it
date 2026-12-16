@@ -221,10 +221,10 @@ function attempt_login(string $usuario, string $password): bool
     $tema = $user['tema'] ?? null;
     if (tema_valido($tema)) {
         $_SESSION['user_tema'] = $tema;
-        tema_recordar_en_equipo($tema);
     } else {
         unset($_SESSION['user_tema']);
     }
+    tema_recordar_en_equipo(tema_valido($tema) ? $tema : TEMA_PREDETERMINADO);
 
     return true;
 }

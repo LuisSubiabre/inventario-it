@@ -33,7 +33,8 @@ function tema_valido(mixed $tema): bool
  */
 function tema_actual(): string
 {
-    $tema = $_SESSION['user_tema'] ?? $_COOKIE['tema'] ?? null;
+    // Con sesión manda la cuenta (aunque no haya elegido tema): la cookie es solo para el login
+    $tema = isset($_SESSION['user_id']) ? ($_SESSION['user_tema'] ?? null) : ($_COOKIE['tema'] ?? null);
 
     return tema_valido($tema) ? $tema : TEMA_PREDETERMINADO;
 }
