@@ -193,7 +193,8 @@ function require_write(): void
 
 function attempt_login(string $usuario, string $password): bool
 {
-    $stmt = db()->prepare('SELECT id, nombre, usuario, password_hash, rol, permisos FROM usuarios WHERE usuario = ? LIMIT 1');
+    // SELECT *: así el login sigue funcionando aunque falte aplicar la migración 010 (columna tema)
+    $stmt = db()->prepare('SELECT * FROM usuarios WHERE usuario = ? LIMIT 1');
     $stmt->execute([$usuario]);
     $user = $stmt->fetch();
 
@@ -216,6 +217,14 @@ function attempt_login(string $usuario, string $password): bool
     $_SESSION['user_usuario'] = $user['usuario'];
     $_SESSION['user_rol'] = $rol;
     $_SESSION['user_permisos'] = $permisos;
+
+    $tema = $user['tema'] ?? null;
+    if (tema_valido($tema)) {
+        $_SESSION['user_tema'] = $tema;
+        tema_recordar_en_equipo($tema);
+    } else {
+        unset($_SESSION['user_tema']);
+    }
 
     return true;
 }

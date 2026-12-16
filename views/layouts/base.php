@@ -6,14 +6,14 @@
 $flash = flash_get();
 ?>
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" <?= tema_atributos_html() ?>>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($title) ?> · <?= e($appName) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/public/css/app.css?v=2">
+    <link rel="stylesheet" href="/public/css/app.css?v=3">
 </head>
 <body class="app-body">
     <?php
@@ -70,6 +70,8 @@ $flash = flash_get();
                 </ul>
             <?php endforeach; ?>
         </nav>
+        <?php $temaActual = tema_actual(); ?>
+        <?= tema_ilustracion($temaActual, 'class="app-sidebar-art' . ($temaActual === 'magallanes' ? '' : ' is-planeta') . '"') ?>
         <div class="app-sidebar-footer">
             Desarrollado por
             <a href="https://github.com/LuisSubiabre" target="_blank" rel="noopener noreferrer">Luis Subiabre</a>
@@ -99,7 +101,11 @@ $flash = flash_get();
                         </li>
                         <li class="d-sm-none"><hr class="dropdown-divider"></li>
                         <li>
-                            <a class="dropdown-item" href="/logout"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Cerrar sesión</a>
+                            <a class="dropdown-item" href="/configuracion/"><i class="bi bi-palette" aria-hidden="true"></i>Configuración</a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item" href="/logout"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Cerrar sesión</a>
                         </li>
                     </ul>
                 </div>

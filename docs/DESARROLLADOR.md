@@ -227,6 +227,7 @@ Para bases ya existentes, aplicar en orden los archivos de `db/migrations/`:
 | `007_audio.sql` | Módulo audio |
 | `008_audio_fix_otro.sql` | Ajustes categorías audio |
 | `009_etiqueta_impresa.sql` | Flag etiqueta impresa |
+| `010_tema_usuario.sql` | Tema visual de cada usuario (Configuración) |
 
 Instalación nueva: usar solo `db/schema.sql` (estado final consolidado).
 
