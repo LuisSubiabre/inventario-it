@@ -24,6 +24,7 @@
 <div class="card">
     <div class="card-body">
         <form method="post" action="<?= e($action) ?>">
+            <?= csrf_field() ?>
             <div class="row g-3">
                 <div class="col-md-6">
                     <label class="form-label" for="nombre">Nombre *</label>
@@ -86,6 +87,7 @@
 
         <?php if ($isEdit && can('insumos.eliminar')): ?>
             <form id="delete-form" method="post" action="/insumos/eliminar" class="d-none">
+                <?= csrf_field() ?>
                 <input type="hidden" name="id" value="<?= (int) $insumo['id'] ?>">
             </form>
         <?php endif; ?>

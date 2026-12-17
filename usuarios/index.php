@@ -8,7 +8,7 @@ require_admin();
 
 $pdo = db();
 $usuarios = $pdo->query(
-    'SELECT id, nombre, usuario, rol, permisos, created_at
+    'SELECT id, nombre, usuario, email, rol, permisos, created_at
      FROM usuarios
      ORDER BY rol ASC, nombre ASC'
 )->fetchAll();

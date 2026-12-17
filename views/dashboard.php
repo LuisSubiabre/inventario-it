@@ -17,6 +17,7 @@ $fmtFecha = static fn (string $fecha): string => date('d/m/Y H:i', strtotime($fe
 
 $actividad = [
     [
+        'seccion' => 'equipos',
         'titulo' => 'Equipos',
         'icono' => 'bi-laptop',
         'items' => $ultimosEquipos,
@@ -24,6 +25,7 @@ $actividad = [
         'nombre' => static fn (array $m): string => $m['codigo'] . (trim(($m['marca'] ?? '') . ' ' . ($m['modelo'] ?? '')) !== '' ? ' · ' . trim(($m['marca'] ?? '') . ' ' . ($m['modelo'] ?? '')) : ''),
     ],
     [
+        'seccion' => 'audio',
         'titulo' => 'Audio',
         'icono' => 'bi-speaker',
         'items' => $ultimosAudio,
@@ -31,6 +33,7 @@ $actividad = [
         'nombre' => static fn (array $m): string => $m['codigo'] . (trim(($m['marca'] ?? '') . ' ' . ($m['modelo'] ?? '')) !== '' ? ' · ' . trim(($m['marca'] ?? '') . ' ' . ($m['modelo'] ?? '')) : ''),
     ],
     [
+        'seccion' => 'insumos',
         'titulo' => 'Insumos',
         'icono' => 'bi-box-seam',
         'items' => $ultimosInsumos,
@@ -38,6 +41,11 @@ $actividad = [
         'nombre' => static fn (array $m): string => $m['nombre'] . ' · ' . (int) $m['cantidad'] . ' u.',
     ],
 ];
+$actividad = array_values(array_filter($actividad, static fn (array $b): bool => can_view($b['seccion'])));
+$verEquipos = can_view('equipos');
+$verAudio = can_view('audio');
+$verInsumos = can_view('insumos');
+$exportables = array_filter(['equipos' => $verEquipos, 'audio' => $verAudio, 'insumos' => $verInsumos]);
 ?>
 <div class="page-header">
     <div>
@@ -45,15 +53,21 @@ $actividad = [
         <p class="text-body-secondary mb-0">Resumen de equipos IT, audio e insumos.</p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
-        <?php if (can('exportar.pdf')): ?>
+        <?php if (can('exportar.pdf') && $exportables): ?>
             <div class="dropdown">
                 <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Exportar PDF
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                    <li><a class="dropdown-item" href="/export/equipos"><i class="bi bi-laptop" aria-hidden="true"></i>Equipos</a></li>
-                    <li><a class="dropdown-item" href="/export/audio"><i class="bi bi-speaker" aria-hidden="true"></i>Audio</a></li>
-                    <li><a class="dropdown-item" href="/export/insumos"><i class="bi bi-box-seam" aria-hidden="true"></i>Insumos</a></li>
+                    <?php if ($verEquipos): ?>
+                        <li><a class="dropdown-item" href="/export/equipos"><i class="bi bi-laptop" aria-hidden="true"></i>Equipos</a></li>
+                    <?php endif; ?>
+                    <?php if ($verAudio): ?>
+                        <li><a class="dropdown-item" href="/export/audio"><i class="bi bi-speaker" aria-hidden="true"></i>Audio</a></li>
+                    <?php endif; ?>
+                    <?php if ($verInsumos): ?>
+                        <li><a class="dropdown-item" href="/export/insumos"><i class="bi bi-box-seam" aria-hidden="true"></i>Insumos</a></li>
+                    <?php endif; ?>
                 </ul>
             </div>
         <?php endif; ?>
@@ -82,6 +96,7 @@ $actividad = [
 </div>
 
 <div class="row g-3 mb-4">
+    <?php if ($verEquipos): ?>
     <div class="col-6 col-xl-3">
         <a class="stat-link" href="/equipos">
             <div class="card stat-card">
@@ -110,6 +125,8 @@ $actividad = [
             </div>
         </a>
     </div>
+    <?php endif; ?>
+    <?php if ($verAudio): ?>
     <div class="col-6 col-xl-3">
         <a class="stat-link" href="/audio">
             <div class="card stat-card">
@@ -124,6 +141,8 @@ $actividad = [
             </div>
         </a>
     </div>
+    <?php endif; ?>
+    <?php if ($verInsumos): ?>
     <div class="col-6 col-xl-3">
         <a class="stat-link" href="/insumos">
             <div class="card stat-card">
@@ -144,7 +163,8 @@ $actividad = [
             </div>
         </a>
     </div>
-    <?php if (can_any(['gimnasio.materiales', 'gimnasio.prestar', 'gimnasio.devolver', 'gimnasio.eliminar'])): ?>
+    <?php endif; ?>
+    <?php if (can_view('gimnasio')): ?>
         <div class="col-6 col-xl-3">
             <a class="stat-link" href="/gimnasio">
                 <div class="card stat-card">
@@ -162,6 +182,7 @@ $actividad = [
     <?php endif; ?>
 </div>
 
+<?php if ($verInsumos): ?>
 <div class="card card-table mb-4">
     <div class="card-header d-flex align-items-center justify-content-between gap-2">
         <h2 class="card-header-title">
@@ -211,6 +232,15 @@ $actividad = [
         <?php endif; ?>
     </div>
 </div>
+<?php endif; ?>
+
+<?php if (!$actividad && !can_view('gimnasio')): ?>
+    <div class="card">
+        <div class="card-body text-center text-body-secondary py-5">
+            Tu cuenta aún no tiene acceso a ninguna sección del inventario. Pide a un administrador que te lo asigne.
+        </div>
+    </div>
+<?php endif; ?>
 
 <div class="row g-3">
     <?php foreach ($actividad as $bloque): ?>

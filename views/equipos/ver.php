@@ -54,6 +54,7 @@
                 Eliminar equipo
             </button>
             <form id="deleteEquipoForm" method="post" action="/equipos/eliminar" class="d-none">
+                <?= csrf_field() ?>
                 <input type="hidden" name="id" value="<?= (int) $equipo['id'] ?>">
             </form>
         <?php endif; ?>

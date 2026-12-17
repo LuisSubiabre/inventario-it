@@ -27,6 +27,7 @@
         <div class="card shadow-sm">
             <div class="card-body">
                 <form method="post" action="/audio/devolver?id=<?= (int) $item['id'] ?>" id="formDevolucion">
+                    <?= csrf_field() ?>
                     <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
 
                     <div class="mb-3">

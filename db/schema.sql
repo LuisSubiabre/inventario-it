@@ -20,6 +20,7 @@ DROP TABLE IF EXISTS equipos;
 DROP TABLE IF EXISTS audio;
 DROP TABLE IF EXISTS ubicaciones;
 DROP TABLE IF EXISTS categorias;
+DROP TABLE IF EXISTS login_intentos;
 DROP TABLE IF EXISTS usuarios;
 
 SET FOREIGN_KEY_CHECKS = 1;
@@ -28,11 +29,24 @@ CREATE TABLE usuarios (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(100) NOT NULL,
   usuario VARCHAR(50) NOT NULL UNIQUE,
+  email VARCHAR(150) NULL,
   password_hash VARCHAR(255) NOT NULL,
   rol ENUM('admin', 'usuario') NOT NULL DEFAULT 'usuario',
   permisos JSON NULL,
   tema VARCHAR(30) NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_usuarios_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Intentos de inicio de sesión fallidos (bloqueo temporal por fuerza bruta)
+CREATE TABLE login_intentos (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  usuario VARCHAR(50) NOT NULL,
+  ip VARCHAR(45) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_login_intentos_usuario (usuario, created_at),
+  KEY idx_login_intentos_ip (ip, created_at),
+  KEY idx_login_intentos_fecha (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE categorias (
@@ -205,7 +219,7 @@ CREATE TABLE gimnasio_auditoria (
 -- usuario: visor / contraseña: visor123 (solo consulta + exportar PDF)
 INSERT INTO usuarios (nombre, usuario, password_hash, rol, permisos) VALUES
   ('Administrador', 'admin', '$2y$10$4GxcpCLbunvKlVXNJNHWgOGuN8CcFLHox2fGN0xEFMAXT5.7JlsXO', 'admin', NULL),
-  ('Usuario consulta', 'visor', '$2y$10$HJXWnd4E4sUurfylnzkAj.dZCTsRsK/rvjBl9r46w49iKKbnN4cTa', 'usuario', JSON_ARRAY('exportar.pdf'));
+  ('Usuario consulta', 'visor', '$2y$10$HJXWnd4E4sUurfylnzkAj.dZCTsRsK/rvjBl9r46w49iKKbnN4cTa', 'usuario', JSON_ARRAY('equipos.ver', 'audio.ver', 'insumos.ver', 'exportar.pdf'));
 
 INSERT INTO categorias (nombre, tipo, codigo_prefijo) VALUES
   ('Notebook', 'equipo', 'NB'),

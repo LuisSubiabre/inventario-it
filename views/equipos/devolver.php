@@ -27,6 +27,7 @@
         <div class="card shadow-sm">
             <div class="card-body">
                 <form method="post" action="/equipos/devolver?id=<?= (int) $equipo['id'] ?>" id="formDevolucion">
+                    <?= csrf_field() ?>
                     <input type="hidden" name="id" value="<?= (int) $equipo['id'] ?>">
 
                     <div class="mb-3">

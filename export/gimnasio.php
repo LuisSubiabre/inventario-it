@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/bootstrap.php';
+require_view('gimnasio');
 require_permission('exportar.pdf');
 require_once __DIR__ . '/../includes/pdf.php';
 

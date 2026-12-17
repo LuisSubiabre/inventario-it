@@ -27,6 +27,7 @@ $proximosCodigos = $proximosCodigos ?? [];
 <div class="card">
     <div class="card-body">
         <form method="post" action="<?= e($action) ?>">
+            <?= csrf_field() ?>
             <div class="row g-3">
                 <div class="col-md-6">
                     <label class="form-label" for="codigo">Código de inventario</label>

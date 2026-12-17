@@ -4,13 +4,16 @@
 /** @var string $content */
 /** @var array|null $currentUser */
 $flash = flash_get();
-$canGimnasio = can_any(['gimnasio.materiales', 'gimnasio.prestar', 'gimnasio.editar', 'gimnasio.devolver', 'gimnasio.eliminar']);
+// Etiquetas: primero las de equipos; si solo ve audio, directo a las de audio
+$etiquetasHref = can_view('equipos') ? '/etiquetas' : '/etiquetas/audio';
+$canEtiquetas = can('etiquetas.imprimir') && (can_view('equipos') || can_view('audio'));
 ?>
 <!DOCTYPE html>
 <html lang="es" <?= tema_atributos_html() ?>>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
     <title><?= e($title) ?> · <?= e($appName) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -21,13 +24,13 @@ $canGimnasio = can_any(['gimnasio.materiales', 'gimnasio.prestar', 'gimnasio.edi
     $navSections = [
         'Inventario' => [
             ['/', 'Inicio', 'bi-grid-1x2', true],
-            ['/equipos', 'Equipos', 'bi-laptop', true],
-            ['/audio', 'Audio', 'bi-speaker', true],
-            ['/insumos', 'Insumos', 'bi-box-seam', true],
-            ['/gimnasio', 'Gimnasio', 'bi-dribbble', $canGimnasio],
+            ['/equipos', 'Equipos', 'bi-laptop', can_view('equipos')],
+            ['/audio', 'Audio', 'bi-speaker', can_view('audio')],
+            ['/insumos', 'Insumos', 'bi-box-seam', can_view('insumos')],
+            ['/gimnasio', 'Gimnasio', 'bi-dribbble', can_view('gimnasio')],
         ],
         'Gestión' => [
-            ['/etiquetas', 'Etiquetas', 'bi-qr-code', can('etiquetas.imprimir')],
+            [$etiquetasHref, 'Etiquetas', 'bi-qr-code', $canEtiquetas],
             ['/categorias', 'Categorías', 'bi-tags', true],
             ['/ubicaciones', 'Ubicaciones', 'bi-geo-alt', true],
         ],
@@ -183,7 +186,7 @@ $canGimnasio = can_any(['gimnasio.materiales', 'gimnasio.prestar', 'gimnasio.edi
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="/public/js/app.js?v=7"></script>
+    <script src="/public/js/app.js?v=8"></script>
     <script src="/public/js/labels.js?v=3"></script>
 </body>
 </html>

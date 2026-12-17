@@ -27,6 +27,7 @@
 <div class="card mb-3">
     <div class="card-body">
         <form method="post" action="/insumos/ajustar?id=<?= (int) $insumo['id'] ?>">
+            <?= csrf_field() ?>
             <input type="hidden" name="id" value="<?= (int) $insumo['id'] ?>">
             <div class="row g-3">
                 <div class="col-md-4">

@@ -16,7 +16,7 @@ Al cerrar sesión usa **Cerrar sesión** en el menú.
 
 ## Qué puedes hacer según permisos
 
-El administrador define qué acciones tienes habilitadas. Algunas opciones del menú solo aparecen si tienes el permiso correspondiente.
+El administrador define qué secciones puedes ver (Equipos, Audio, Insumos, Gimnasio) y qué acciones tienes habilitadas en cada una. Las secciones a las que no tienes acceso no aparecen en el menú ni en el panel de inicio.
 
 | Área | Acciones típicas |
 |------|------------------|

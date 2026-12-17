@@ -22,6 +22,7 @@ $errors = [];
 $form = [
     'nombre' => $user['nombre'],
     'usuario' => $user['usuario'],
+    'email' => (string) ($user['email'] ?? ''),
     'rol' => $user['rol'],
     'permisos' => decode_permisos($user['permisos'] ?? null),
 ];
@@ -30,6 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $form = [
         'nombre' => post_string('nombre'),
         'usuario' => post_string('usuario'),
+        'email' => normalize_email(post_string('email')),
         'rol' => post_string('rol', 'usuario'),
         'password' => (string) ($_POST['password'] ?? ''),
         'password_confirm' => (string) ($_POST['password_confirm'] ?? ''),
@@ -44,6 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($form['usuario'] === '') {
         $errors[] = 'El usuario es obligatorio.';
     }
+    $errors = array_merge($errors, validate_user_email($form['email']));
     if (!in_array($form['rol'], ['admin', 'usuario'], true)) {
         $errors[] = 'Rol inválido.';
     }
@@ -64,12 +67,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($form['password'] !== '') {
                 $stmt = $pdo->prepare(
                     'UPDATE usuarios
-                     SET nombre = ?, usuario = ?, password_hash = ?, rol = ?, permisos = ?
+                     SET nombre = ?, usuario = ?, email = ?, password_hash = ?, rol = ?, permisos = ?
                      WHERE id = ?'
                 );
                 $stmt->execute([
                     $form['nombre'],
                     $form['usuario'],
+                    $form['email'] !== '' ? $form['email'] : null,
                     password_hash($form['password'], PASSWORD_DEFAULT),
                     $form['rol'],
                     $form['rol'] === 'admin' ? null : json_encode($form['permisos'], JSON_UNESCAPED_UNICODE),
@@ -78,31 +82,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $stmt = $pdo->prepare(
                     'UPDATE usuarios
-                     SET nombre = ?, usuario = ?, rol = ?, permisos = ?
+                     SET nombre = ?, usuario = ?, email = ?, rol = ?, permisos = ?
                      WHERE id = ?'
                 );
                 $stmt->execute([
                     $form['nombre'],
                     $form['usuario'],
+                    $form['email'] !== '' ? $form['email'] : null,
                     $form['rol'],
                     $form['rol'] === 'admin' ? null : json_encode($form['permisos'], JSON_UNESCAPED_UNICODE),
                     $id,
                 ]);
             }
 
-            // Si editamos la sesión actual, refrescar permisos
-            if ((int) ($_SESSION['user_id'] ?? 0) === $id) {
-                $_SESSION['user_nombre'] = $form['nombre'];
-                $_SESSION['user_usuario'] = $form['usuario'];
-                $_SESSION['user_rol'] = $form['rol'];
-                $_SESSION['user_permisos'] = $form['rol'] === 'admin' ? [] : $form['permisos'];
-            }
-
             flash_set('success', 'Usuario actualizado.');
             redirect('/usuarios');
         } catch (PDOException $e) {
             if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
-                $errors[] = 'Ya existe un usuario con ese nombre de acceso.';
+                $errors[] = user_duplicate_message($e);
             } else {
                 $errors[] = 'No se pudo actualizar el usuario.';
             }

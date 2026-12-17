@@ -10,6 +10,7 @@ $errors = [];
 $form = [
     'nombre' => '',
     'usuario' => '',
+    'email' => '',
     'rol' => 'usuario',
     'permisos' => [],
 ];
@@ -18,6 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $form = [
         'nombre' => post_string('nombre'),
         'usuario' => post_string('usuario'),
+        'email' => normalize_email(post_string('email')),
         'rol' => post_string('rol', 'usuario'),
         'password' => (string) ($_POST['password'] ?? ''),
         'password_confirm' => (string) ($_POST['password_confirm'] ?? ''),
@@ -32,6 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($form['usuario'] === '') {
         $errors[] = 'El usuario es obligatorio.';
     }
+    $errors = array_merge($errors, validate_user_email($form['email']));
     if (!in_array($form['rol'], ['admin', 'usuario'], true)) {
         $errors[] = 'Rol inválido.';
     }
@@ -48,12 +51,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$errors) {
         try {
             $stmt = db()->prepare(
-                'INSERT INTO usuarios (nombre, usuario, password_hash, rol, permisos)
-                 VALUES (?, ?, ?, ?, ?)'
+                'INSERT INTO usuarios (nombre, usuario, email, password_hash, rol, permisos)
+                 VALUES (?, ?, ?, ?, ?, ?)'
             );
             $stmt->execute([
                 $form['nombre'],
                 $form['usuario'],
+                $form['email'] !== '' ? $form['email'] : null,
                 password_hash($form['password'], PASSWORD_DEFAULT),
                 $form['rol'],
                 $form['rol'] === 'admin' ? null : json_encode($form['permisos'], JSON_UNESCAPED_UNICODE),
@@ -62,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('/usuarios');
         } catch (PDOException $e) {
             if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
-                $errors[] = 'Ya existe un usuario con ese nombre de acceso.';
+                $errors[] = user_duplicate_message($e);
             } else {
                 $errors[] = 'No se pudo crear el usuario.';
             }

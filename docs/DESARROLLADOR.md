@@ -231,8 +231,19 @@ Para bases ya existentes, aplicar en orden los archivos de `db/migrations/`:
 | `011_gimnasio_hora.sql` | `fecha_prestamo` pasa a DATETIME |
 | `012_gimnasio_soft_delete.sql` | Borrado lógico + `gimnasio_auditoria` |
 | `013_tema_usuario.sql` | Tema visual de cada usuario (Configuración) |
+| `014_login_intentos.sql` | Intentos de login fallidos (bloqueo por fuerza bruta) |
+| `015_email_usuario.sql` | Correo electrónico de cada usuario (opcional, único) |
+| `016_permisos_ver_seccion.sql` | Permisos para ver Equipos, Audio e Insumos a los usuarios existentes |
 
 Instalación nueva: usar solo `db/schema.sql` (estado final consolidado).
+
+### Seguridad
+
+- **CSRF:** `includes/bootstrap.php` rechaza todo POST sin el token de la sesión (`includes/csrf.php`). Cada `<form method="post">` debe incluir `<?= csrf_field() ?>`; las llamadas `fetch` envían la cabecera `X-CSRF-Token` con el valor de `<meta name="csrf-token">`.
+- **Login:** tras 5 fallos de un usuario (o 20 de una IP) en 15 minutos se bloquea el acceso hasta que pase la ventana. Requiere la migración 014; sin ella el login funciona, pero sin bloqueo.
+- **Secciones visibles:** cada usuario ve Equipos, Audio, Insumos o Gimnasio solo con `<seccion>.ver` o alguna acción de esa sección (`can_view()` / `require_view()` en `includes/auth.php`). El menú, el panel, las exportaciones y las etiquetas siguen esa regla.
+- **Permisos:** rol y permisos se releen de la base en cada petición, así que un cambio rige de inmediato y una cuenta eliminada pierde la sesión.
+- **Cookie de sesión:** `HttpOnly`, `SameSite=Lax` y `Secure` cuando se sirve por HTTPS.
 
 ### Gimnasio
 

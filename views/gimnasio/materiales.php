@@ -51,6 +51,7 @@ foreach ($materiales as $m) {
     <div class="card-body">
         <h2 class="h6 mb-3">Agregar material</h2>
         <form method="post" class="row g-3 align-items-end">
+            <?= csrf_field() ?>
             <input type="hidden" name="action" value="create">
             <div class="col-md-4">
                 <label class="form-label" for="nombre">Nombre *</label>
@@ -112,6 +113,7 @@ foreach ($materiales as $m) {
                     <details class="gym-material-edit">
                         <summary>Editar</summary>
                         <form method="post" class="gym-material-form">
+                            <?= csrf_field() ?>
                             <input type="hidden" name="action" value="update">
                             <input type="hidden" name="id" value="<?= (int) $m['id'] ?>">
                             <div class="row g-2">
@@ -153,6 +155,7 @@ foreach ($materiales as $m) {
                             </div>
                         </form>
                         <form method="post" class="d-none" id="deleteMaterial<?= (int) $m['id'] ?>">
+                            <?= csrf_field() ?>
                             <input type="hidden" name="action" value="delete">
                             <input type="hidden" name="id" value="<?= (int) $m['id'] ?>">
                         </form>

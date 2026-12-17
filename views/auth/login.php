@@ -16,6 +16,7 @@
         <?php endif; ?>
 
         <form method="post" action="/login">
+            <?= csrf_field() ?>
             <div class="mb-3">
                 <label class="form-label" for="usuario">Usuario</label>
                 <div class="input-icon">

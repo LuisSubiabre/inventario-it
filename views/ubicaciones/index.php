@@ -24,6 +24,7 @@
                 <div class="card-body">
                     <h2 class="h5 mb-3">Nueva ubicación</h2>
                     <form method="post">
+                        <?= csrf_field() ?>
                         <input type="hidden" name="action" value="create">
                         <div class="mb-3">
                             <label class="form-label" for="nombre">Nombre</label>
@@ -73,6 +74,7 @@
                                         Eliminar
                                     </button>
                                     <form id="deleteUbicacion<?= (int) $ubi['id'] ?>" method="post" class="d-none">
+                                        <?= csrf_field() ?>
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="id" value="<?= (int) $ubi['id'] ?>">
                                     </form>
@@ -82,6 +84,7 @@
                                     <div class="modal-dialog modal-dialog-centered">
                                         <div class="modal-content">
                                             <form method="post">
+                                                <?= csrf_field() ?>
                                                 <div class="modal-header">
                                                     <h2 class="modal-title fs-5">Editar ubicación</h2>
                                                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>

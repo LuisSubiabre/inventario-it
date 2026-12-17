@@ -25,6 +25,7 @@
 <?php endif; ?>
 
 <form method="post" class="card">
+    <?= csrf_field() ?>
     <div class="card-body">
         <div class="row g-3 mb-4">
             <div class="col-md-5">

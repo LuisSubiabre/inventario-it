@@ -28,6 +28,7 @@ $insumosCats = array_values(array_filter($categorias, static fn ($c) => $c['tipo
                 <div class="card-body">
                     <h2 class="h5 mb-3">Nueva categoría</h2>
                     <form method="post">
+                        <?= csrf_field() ?>
                         <input type="hidden" name="action" value="create">
                         <div class="mb-3">
                             <label class="form-label" for="nombre">Nombre</label>
@@ -111,6 +112,7 @@ $insumosCats = array_values(array_filter($categorias, static fn ($c) => $c['tipo
                                             Eliminar
                                         </button>
                                         <form id="deleteCategoria<?= (int) $cat['id'] ?>" method="post" class="d-none">
+                                            <?= csrf_field() ?>
                                             <input type="hidden" name="action" value="delete">
                                             <input type="hidden" name="id" value="<?= (int) $cat['id'] ?>">
                                         </form>
@@ -120,6 +122,7 @@ $insumosCats = array_values(array_filter($categorias, static fn ($c) => $c['tipo
                                         <div class="modal-dialog modal-dialog-centered">
                                             <div class="modal-content">
                                                 <form method="post">
+                                                    <?= csrf_field() ?>
                                                     <div class="modal-header">
                                                         <h2 class="modal-title fs-5">Editar categoría</h2>
                                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>

@@ -15,6 +15,8 @@ if (!in_array($tipo, ['equipo', 'audio'], true)) {
     redirect('/');
 }
 
+require_view($tipo === 'audio' ? 'audio' : 'equipos');
+
 $ids = parse_request_ids();
 if (!$ids) {
     flash_set('error', 'Selecciona al menos un ítem para generar el acta.');

@@ -29,6 +29,7 @@ $allPerms = available_permissions();
                         <tr>
                             <th>Nombre</th>
                             <th>Usuario</th>
+                            <th>Correo</th>
                             <th>Rol</th>
                             <th>Permisos</th>
                             <th></th>
@@ -39,6 +40,13 @@ $allPerms = available_permissions();
                             <tr>
                                 <td class="fw-medium"><?= e($u['nombre']) ?></td>
                                 <td><code><?= e($u['usuario']) ?></code></td>
+                                <td>
+                                    <?php if (!empty($u['email'])): ?>
+                                        <a href="mailto:<?= e($u['email']) ?>"><?= e($u['email']) ?></a>
+                                    <?php else: ?>
+                                        <span class="text-muted">—</span>
+                                    <?php endif; ?>
+                                </td>
                                 <td>
                                     <span class="badge <?= $u['rol'] === 'admin' ? 'text-bg-dark' : 'text-bg-secondary' ?>">
                                         <?= e(role_label($u['rol'])) ?>
@@ -75,6 +83,7 @@ $allPerms = available_permissions();
                                                 Eliminar
                                             </button>
                                             <form id="deleteUsuario<?= (int) $u['id'] ?>" method="post" action="/usuarios/eliminar" class="d-none">
+                                                <?= csrf_field() ?>
                                                 <input type="hidden" name="id" value="<?= (int) $u['id'] ?>">
                                             </form>
                                         <?php endif; ?>

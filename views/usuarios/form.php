@@ -27,6 +27,7 @@ $selected = $form['permisos'] ?? [];
 <div class="card">
     <div class="card-body">
         <form method="post" action="<?= e($action) ?>" id="formUsuario">
+            <?= csrf_field() ?>
             <div class="row g-3">
                 <div class="col-md-6">
                     <label class="form-label" for="nombre">Nombre *</label>
@@ -36,6 +37,11 @@ $selected = $form['permisos'] ?? [];
                     <label class="form-label" for="usuario">Usuario de acceso *</label>
                     <input class="form-control" type="text" id="usuario" name="usuario" required value="<?= e((string) $form['usuario']) ?>" autocomplete="off">
                 </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="email">Correo electrónico</label>
+                    <input class="form-control" type="email" id="email" name="email" maxlength="150" value="<?= e((string) ($form['email'] ?? '')) ?>" autocomplete="off" placeholder="nombre@ejemplo.cl">
+                </div>
+                <div class="col-md-6 d-none d-md-block"></div>
                 <div class="col-md-6">
                     <label class="form-label" for="password">Contraseña <?= $isEdit ? '' : '*' ?></label>
                     <input class="form-control" type="password" id="password" name="password" <?= $isEdit ? '' : 'required' ?> minlength="6" autocomplete="new-password">
@@ -58,7 +64,10 @@ $selected = $form['permisos'] ?? [];
 
             <div class="mt-4" id="permisosBox">
                 <h2 class="h5">Permisos</h2>
-                <p class="text-muted small">Si no marcas ninguno, el usuario solo podrá consultar información.</p>
+                <p class="text-muted small">
+                    Marca <strong>Ver sección</strong> en cada módulo que el usuario pueda ver; los que no marques no aparecerán en su menú.
+                    Cualquier otra acción de un módulo incluye verlo.
+                </p>
 
                 <div class="row g-3">
                     <?php foreach ($groups as $groupName => $keys): ?>
@@ -75,7 +84,7 @@ $selected = $form['permisos'] ?? [];
                                             value="<?= e($key) ?>"
                                             <?= in_array($key, $selected, true) ? 'checked' : '' ?>
                                         >
-                                        <label class="form-check-label" for="perm_<?= e($key) ?>">
+                                        <label class="form-check-label <?= str_ends_with($key, '.ver') ? 'fw-medium' : '' ?>" for="perm_<?= e($key) ?>">
                                             <?= e($allPerms[$key]) ?>
                                         </label>
                                     </div>
@@ -108,5 +117,27 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   rol?.addEventListener('change', sync);
   sync();
+
+  // Una acción de un módulo incluye verlo: marcar "Ver sección" y dejarlo fijo mientras haya acciones
+  const syncVer = () => {
+    if (!box) return;
+    const isAdmin = rol?.value === 'admin';
+    box.querySelectorAll('input[value$=".ver"]').forEach((ver) => {
+      const section = ver.value.slice(0, -4);
+      const actions = [...box.querySelectorAll('input[name="permisos[]"]')]
+        .filter((el) => el !== ver && el.value.startsWith(section + '.'));
+      const anyAction = actions.some((el) => el.checked);
+      if (anyAction) ver.checked = true;
+      ver.disabled = isAdmin || anyAction;
+    });
+  };
+  // Los checkbox deshabilitados no se envían: habilitar los "Ver sección" marcados al guardar
+  document.getElementById('formUsuario')?.addEventListener('submit', () => {
+    if (rol?.value === 'admin') return;
+    box?.querySelectorAll('input[value$=".ver"]:checked').forEach((el) => { el.disabled = false; });
+  });
+  box?.addEventListener('change', syncVer);
+  rol?.addEventListener('change', syncVer);
+  syncVer();
 });
 </script>

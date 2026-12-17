@@ -12,6 +12,7 @@
 <p class="text-body-secondary mb-3">Se guarda en tu cuenta: lo verás en cualquier equipo.</p>
 
 <form method="post" action="/configuracion/" class="tema-grid">
+    <?= csrf_field() ?>
     <?php foreach (temas_disponibles() as $clave => $tema): ?>
         <?php $enUso = $clave === $actual; ?>
         <button type="submit" name="tema" value="<?= e($clave) ?>" class="tema-opcion" aria-pressed="<?= $enUso ? 'true' : 'false' ?>">

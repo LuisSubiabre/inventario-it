@@ -23,14 +23,14 @@ if (!in_array($tipo, ['equipo', 'audio'], true) || $id <= 0 || ($valor !== 0 && 
 }
 
 if ($tipo === 'equipo') {
-    if (!can_any(['etiquetas.imprimir', 'equipos.editar'])) {
+    if (!can_view('equipos') || !can_any(['etiquetas.imprimir', 'equipos.editar'])) {
         http_response_code(403);
         echo json_encode(['ok' => false, 'error' => 'Sin permiso.']);
         exit;
     }
     $tabla = 'equipos';
 } else {
-    if (!can_any(['etiquetas.imprimir', 'audio.editar'])) {
+    if (!can_view('audio') || !can_any(['etiquetas.imprimir', 'audio.editar'])) {
         http_response_code(403);
         echo json_encode(['ok' => false, 'error' => 'Sin permiso.']);
         exit;

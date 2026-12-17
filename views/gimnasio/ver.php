@@ -80,6 +80,7 @@ foreach ($items as $it) {
                 Eliminar préstamo
             </button>
             <form id="deletePrestamoForm" method="post" action="/gimnasio/eliminar" class="d-none">
+                <?= csrf_field() ?>
                 <input type="hidden" name="id" value="<?= (int) $prestamo['id'] ?>">
             </form>
         <?php endif; ?>
@@ -99,6 +100,7 @@ foreach ($items as $it) {
 
         <?php if ($canDevolver && $hayPendientes): ?>
             <form method="post" id="formDevolucionGimnasio">
+                <?= csrf_field() ?>
                 <div class="table-responsive">
                     <table class="table align-middle">
                         <thead>

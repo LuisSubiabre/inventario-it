@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/bootstrap.php';
+require_view('equipos');
 
 $pdo = db();
 $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;

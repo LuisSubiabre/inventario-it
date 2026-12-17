@@ -5,14 +5,17 @@ declare(strict_types=1);
 function available_permissions(): array
 {
     return [
+        'equipos.ver' => 'Ver sección Equipos',
         'equipos.crear' => 'Crear equipos',
         'equipos.editar' => 'Editar equipos',
         'equipos.eliminar' => 'Eliminar equipos',
         'equipos.devolver' => 'Registrar devoluciones',
+        'audio.ver' => 'Ver sección Audio',
         'audio.crear' => 'Crear ítems de audio',
         'audio.editar' => 'Editar ítems de audio',
         'audio.eliminar' => 'Eliminar ítems de audio',
         'audio.devolver' => 'Registrar devoluciones de audio',
+        'insumos.ver' => 'Ver sección Insumos',
         'insumos.crear' => 'Crear insumos',
         'insumos.editar' => 'Editar insumos',
         'insumos.eliminar' => 'Eliminar insumos',
@@ -21,6 +24,7 @@ function available_permissions(): array
         'ubicaciones.gestionar' => 'Gestionar ubicaciones',
         'etiquetas.imprimir' => 'Imprimir etiquetas',
         'exportar.pdf' => 'Exportar a PDF',
+        'gimnasio.ver' => 'Ver sección Gimnasio',
         'gimnasio.materiales' => 'Gestionar materiales de gimnasio',
         'gimnasio.prestar' => 'Registrar préstamos de gimnasio',
         'gimnasio.editar' => 'Editar / corregir préstamos de gimnasio',
@@ -32,13 +36,58 @@ function available_permissions(): array
 function permission_groups(): array
 {
     return [
-        'Equipos' => ['equipos.crear', 'equipos.editar', 'equipos.eliminar', 'equipos.devolver'],
-        'Audio' => ['audio.crear', 'audio.editar', 'audio.eliminar', 'audio.devolver'],
-        'Insumos' => ['insumos.crear', 'insumos.editar', 'insumos.eliminar', 'insumos.ajustar'],
-        'Gimnasio' => ['gimnasio.materiales', 'gimnasio.prestar', 'gimnasio.editar', 'gimnasio.devolver', 'gimnasio.eliminar'],
+        'Equipos' => ['equipos.ver', 'equipos.crear', 'equipos.editar', 'equipos.eliminar', 'equipos.devolver'],
+        'Audio' => ['audio.ver', 'audio.crear', 'audio.editar', 'audio.eliminar', 'audio.devolver'],
+        'Insumos' => ['insumos.ver', 'insumos.crear', 'insumos.editar', 'insumos.eliminar', 'insumos.ajustar'],
+        'Gimnasio' => ['gimnasio.ver', 'gimnasio.materiales', 'gimnasio.prestar', 'gimnasio.editar', 'gimnasio.devolver', 'gimnasio.eliminar'],
         'Catálogos' => ['categorias.gestionar', 'ubicaciones.gestionar'],
         'Otros' => ['etiquetas.imprimir', 'exportar.pdf'],
     ];
+}
+
+/** Secciones del inventario cuya visibilidad se asigna por usuario (permiso "<seccion>.ver"). */
+function app_sections(): array
+{
+    return [
+        'equipos' => 'Equipos',
+        'audio' => 'Audio',
+        'insumos' => 'Insumos',
+        'gimnasio' => 'Gimnasio',
+    ];
+}
+
+/**
+ * ¿Puede ver la sección? Con el permiso "<seccion>.ver" o con cualquier acción
+ * de esa sección (quien puede editar o prestar también necesita verla).
+ */
+function can_view(string $section): bool
+{
+    if (!is_logged_in()) {
+        return false;
+    }
+    if (is_admin()) {
+        return true;
+    }
+
+    foreach (user_permissions() as $perm) {
+        if (str_starts_with($perm, $section . '.')) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+function require_view(string $section): void
+{
+    require_login();
+
+    if (can_view($section)) {
+        return;
+    }
+
+    flash_set('error', 'No tienes acceso a la sección ' . (app_sections()[$section] ?? $section) . '.');
+    redirect('/');
 }
 
 function is_logged_in(): bool
@@ -153,7 +202,7 @@ function require_login(): void
 
     $path = current_path();
     if ($path !== '/' && $path !== '') {
-        $_SESSION['redirect_after_login'] = $_SERVER['REQUEST_URI'] ?? '/';
+        $_SESSION['redirect_after_login'] = safe_internal_path($_SERVER['REQUEST_URI'] ?? '/');
     }
 
     flash_set('info', 'Inicia sesión para continuar.');
@@ -197,17 +246,19 @@ function require_write(): void
     redirect('/');
 }
 
-function attempt_login(string $usuario, string $password): bool
+/** Usuario por nombre de acceso, o null. SELECT *: tolera migraciones pendientes (p. ej. columna tema). */
+function find_user_by_usuario(string $usuario): ?array
 {
-    // SELECT *: así el login sigue funcionando aunque falte aplicar la migración 010 (columna tema)
     $stmt = db()->prepare('SELECT * FROM usuarios WHERE usuario = ? LIMIT 1');
     $stmt->execute([$usuario]);
     $user = $stmt->fetch();
 
-    if (!$user || !password_verify($password, $user['password_hash'])) {
-        return false;
-    }
+    return $user ?: null;
+}
 
+/** Copia a la sesión los datos de la cuenta que deciden lo que puede hacer. */
+function load_user_into_session(array $user): void
+{
     $rol = $user['rol'] ?? 'usuario';
     // Compatibilidad si aún existe 'visor' en datos viejos
     if ($rol === 'visor') {
@@ -217,7 +268,6 @@ function attempt_login(string $usuario, string $password): bool
         $permisos = $rol === 'admin' ? [] : decode_permisos($user['permisos'] ?? null);
     }
 
-    session_regenerate_id(true);
     $_SESSION['user_id'] = (int) $user['id'];
     $_SESSION['user_nombre'] = $user['nombre'];
     $_SESSION['user_usuario'] = $user['usuario'];
@@ -230,6 +280,105 @@ function attempt_login(string $usuario, string $password): bool
     } else {
         unset($_SESSION['user_tema']);
     }
+}
+
+/**
+ * Relee la cuenta de la sesión en cada petición: un cambio de rol o permisos
+ * rige de inmediato, y una cuenta eliminada pierde el acceso.
+ */
+function refresh_session_user(): void
+{
+    if (!is_logged_in()) {
+        return;
+    }
+
+    $stmt = db()->prepare('SELECT * FROM usuarios WHERE id = ? LIMIT 1');
+    $stmt->execute([(int) $_SESSION['user_id']]);
+    $user = $stmt->fetch();
+
+    if (!$user) {
+        logout_user();
+        session_start();
+        flash_set('info', 'Tu cuenta ya no existe. Inicia sesión con otra cuenta.');
+        redirect('/login');
+    }
+
+    load_user_into_session($user);
+}
+
+const LOGIN_MAX_FALLOS_USUARIO = 5;
+const LOGIN_MAX_FALLOS_IP = 20;
+const LOGIN_VENTANA_MINUTOS = 15;
+
+function client_ip(): string
+{
+    return substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
+}
+
+/**
+ * ¿Hay demasiados intentos fallidos recientes para este usuario o esta IP?
+ * Si falta la tabla (migración 014 sin aplicar) no bloquea, para no impedir el acceso.
+ */
+function login_bloqueado(string $usuario): bool
+{
+    try {
+        $stmt = db()->prepare(
+            'SELECT
+                SUM(usuario = ?) AS por_usuario,
+                SUM(ip = ?) AS por_ip
+             FROM login_intentos
+             WHERE created_at > NOW() - INTERVAL ' . LOGIN_VENTANA_MINUTOS . ' MINUTE'
+        );
+        $stmt->execute([$usuario, client_ip()]);
+        $row = $stmt->fetch() ?: [];
+
+        return (int) ($row['por_usuario'] ?? 0) >= LOGIN_MAX_FALLOS_USUARIO
+            || (int) ($row['por_ip'] ?? 0) >= LOGIN_MAX_FALLOS_IP;
+    } catch (PDOException $e) {
+        error_log('login_bloqueado: ' . $e->getMessage());
+        return false;
+    }
+}
+
+function login_registrar_fallo(string $usuario): void
+{
+    try {
+        $pdo = db();
+        $pdo->prepare('INSERT INTO login_intentos (usuario, ip) VALUES (?, ?)')
+            ->execute([mb_substr($usuario, 0, 50), client_ip()]);
+        $pdo->exec('DELETE FROM login_intentos WHERE created_at < NOW() - INTERVAL 1 DAY');
+    } catch (PDOException $e) {
+        error_log('login_registrar_fallo: ' . $e->getMessage());
+    }
+}
+
+function login_limpiar_fallos(string $usuario): void
+{
+    try {
+        db()->prepare('DELETE FROM login_intentos WHERE usuario = ?')->execute([$usuario]);
+    } catch (PDOException $e) {
+        error_log('login_limpiar_fallos: ' . $e->getMessage());
+    }
+}
+
+function attempt_login(string $usuario, string $password): bool
+{
+    $user = find_user_by_usuario($usuario);
+
+    // Verificar igual cuando el usuario no existe, para no delatarlo por el tiempo de respuesta
+    $hash = $user['password_hash'] ?? '$2y$10$aJRlqImK/fCVp2BZK4bz7uPK1J70tcs8INq2hDHN6nzGPX5RJBxCK';
+    if (!password_verify($password, $hash) || !$user) {
+        login_registrar_fallo($usuario);
+        return false;
+    }
+
+    login_limpiar_fallos($usuario);
+
+    session_regenerate_id(true);
+    unset($_SESSION['csrf_token']);
+    load_user_into_session($user);
+
+    $tema = $user['tema'] ?? null;
     tema_recordar_en_equipo(tema_valido($tema) ? $tema : TEMA_PREDETERMINADO);
 
     return true;

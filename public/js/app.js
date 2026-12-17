@@ -245,6 +245,7 @@
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
             Accept: 'application/json',
+            'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '',
           },
           body: body.toString(),
         });

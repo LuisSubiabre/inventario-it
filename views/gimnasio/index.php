@@ -154,6 +154,7 @@ $exportUrl = '/export/gimnasio' . ($exportQuery !== '' ? '?' . $exportQuery : ''
                                     </div>
                                     <?php if (can('gimnasio.eliminar')): ?>
                                         <form id="deletePrestamo<?= $pid ?>" method="post" action="/gimnasio/eliminar" class="d-none">
+                                            <?= csrf_field() ?>
                                             <input type="hidden" name="id" value="<?= $pid ?>">
                                         </form>
                                     <?php endif; ?>

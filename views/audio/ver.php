@@ -66,6 +66,7 @@
                 Eliminar ítem
             </button>
             <form id="deleteAudioForm" method="post" action="/audio/eliminar" class="d-none">
+                <?= csrf_field() ?>
                 <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
             </form>
         <?php endif; ?>

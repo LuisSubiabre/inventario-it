@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/bootstrap.php';
 
-if (!can_any(['gimnasio.materiales', 'gimnasio.prestar', 'gimnasio.devolver', 'gimnasio.eliminar'])) {
-    require_permission('gimnasio.prestar');
-}
+require_view('gimnasio');
 
 $pdo = db();
 ensure_gimnasio_prestamo_datetime($pdo);

@@ -539,6 +539,33 @@ function gimnasio_estado_badge(string $estado): string
     };
 }
 
+/** Correo normalizado (minúsculas, sin espacios). Cadena vacía si no se indicó. */
+function normalize_email(string $email): string
+{
+    return mb_strtolower(trim($email));
+}
+
+/** Errores de validación del correo de un usuario (opcional). */
+function validate_user_email(string $email): array
+{
+    if ($email === '') {
+        return [];
+    }
+    if (mb_strlen($email) > 150 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+        return ['El correo electrónico no es válido.'];
+    }
+
+    return [];
+}
+
+/** Mensaje para un error de clave duplicada (1062) al guardar un usuario. */
+function user_duplicate_message(PDOException $e): string
+{
+    return str_contains((string) ($e->errorInfo[2] ?? ''), 'uq_usuarios_email')
+        ? 'Ya existe un usuario con ese correo electrónico.'
+        : 'Ya existe un usuario con ese nombre de acceso.';
+}
+
 function post_string(string $key, string $default = ''): string
 {
     return trim((string) ($_POST[$key] ?? $default));

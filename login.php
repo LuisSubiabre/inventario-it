@@ -17,10 +17,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($usuario === '' || $password === '') {
         $errors[] = 'Completa usuario y contraseña.';
+    } elseif (login_bloqueado($usuario)) {
+        $errors[] = 'Demasiados intentos fallidos. Espera ' . LOGIN_VENTANA_MINUTOS . ' minutos e inténtalo de nuevo.';
     } elseif (!attempt_login($usuario, $password)) {
         $errors[] = 'Usuario o contraseña incorrectos.';
     } else {
-        $redirect = $_SESSION['redirect_after_login'] ?? '/';
+        $redirect = safe_internal_path($_SESSION['redirect_after_login'] ?? '/');
         unset($_SESSION['redirect_after_login']);
         flash_set('success', 'Bienvenido.');
         redirect($redirect);
