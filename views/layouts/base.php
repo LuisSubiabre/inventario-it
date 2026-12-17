@@ -4,6 +4,7 @@
 /** @var string $content */
 /** @var array|null $currentUser */
 $flash = flash_get();
+$canGimnasio = can_any(['gimnasio.materiales', 'gimnasio.prestar', 'gimnasio.editar', 'gimnasio.devolver', 'gimnasio.eliminar']);
 ?>
 <!DOCTYPE html>
 <html lang="es" <?= tema_atributos_html() ?>>
@@ -13,7 +14,7 @@ $flash = flash_get();
     <title><?= e($title) ?> · <?= e($appName) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/public/css/app.css?v=4">
+    <link rel="stylesheet" href="/public/css/app.css?v=10">
 </head>
 <body class="app-body">
     <?php
@@ -23,6 +24,7 @@ $flash = flash_get();
             ['/equipos', 'Equipos', 'bi-laptop', true],
             ['/audio', 'Audio', 'bi-speaker', true],
             ['/insumos', 'Insumos', 'bi-box-seam', true],
+            ['/gimnasio', 'Gimnasio', 'bi-dribbble', $canGimnasio],
         ],
         'Gestión' => [
             ['/etiquetas', 'Etiquetas', 'bi-qr-code', can('etiquetas.imprimir')],
@@ -181,7 +183,7 @@ $flash = flash_get();
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="/public/js/app.js?v=5"></script>
-    <script src="/public/js/labels.js?v=2"></script>
+    <script src="/public/js/app.js?v=7"></script>
+    <script src="/public/js/labels.js?v=3"></script>
 </body>
 </html>

@@ -25,6 +25,22 @@ $totalEquipos = array_sum($totalesEstado);
 $totalAudio = (int) $pdo->query('SELECT COUNT(*) FROM audio')->fetchColumn();
 $totalInsumos = (int) $pdo->query('SELECT COUNT(*) FROM insumos')->fetchColumn();
 
+$gimnasioActivos = 0;
+$gimnasioPendientes = 0;
+try {
+    $gimnasioActivos = (int) $pdo->query(
+        "SELECT COUNT(*) FROM gimnasio_prestamos
+         WHERE estado IN ('activo', 'parcial') AND eliminado_at IS NULL"
+    )->fetchColumn();
+    $gimnasioPendientes = (int) $pdo->query(
+        'SELECT COALESCE(SUM(cantidad - cantidad_devuelta), 0) FROM gimnasio_prestamo_items i
+         JOIN gimnasio_prestamos p ON p.id = i.prestamo_id
+         WHERE p.estado IN (\'activo\', \'parcial\') AND p.eliminado_at IS NULL'
+    )->fetchColumn();
+} catch (Throwable $e) {
+    // Tablas aún no migradas
+}
+
 $audioPorEstado = $pdo->query(
     "SELECT estado, COUNT(*) AS total FROM audio GROUP BY estado"
 )->fetchAll();
@@ -78,6 +94,8 @@ render('dashboard', [
     'totalAudio' => $totalAudio,
     'totalesAudioEstado' => $totalesAudioEstado,
     'totalInsumos' => $totalInsumos,
+    'gimnasioActivos' => $gimnasioActivos,
+    'gimnasioPendientes' => $gimnasioPendientes,
     'stockBajo' => $stockBajo,
     'ultimosEquipos' => $ultimosEquipos,
     'ultimosInsumos' => $ultimosInsumos,

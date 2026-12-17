@@ -43,7 +43,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     event.preventDefault();
-    const url = printUrl + (printUrl.includes('?') ? '&' : '?') + 'ids=' + encodeURIComponent(selectedIds.join(','));
-    window.open(url, '_blank');
+    const params = new URLSearchParams();
+    params.set('ids', selectedIds.join(','));
+
+    const tamanoEl = document.getElementById('labelTamano');
+    if (tamanoEl instanceof HTMLSelectElement && tamanoEl.value) {
+      params.set('tamano', tamanoEl.value);
+    }
+
+    const sep = printUrl.includes('?') ? '&' : '?';
+    window.open(printUrl + sep + params.toString(), '_blank');
   });
 });

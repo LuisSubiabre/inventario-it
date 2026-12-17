@@ -127,6 +127,44 @@
   gap: 4px;
 }
 
+/* Etiquetas mini para cables / accesorios muy pequeños */
+.labels-sheet-xs {
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 5px;
+  max-width: 960px;
+}
+
+.label-card-xs {
+  min-height: 40px;
+  padding: 3px 4px;
+  gap: 1px;
+  border-radius: 3px;
+  border-width: 1px;
+}
+
+.label-card-xs .label-org,
+.label-card-xs .label-brand,
+.label-card-xs .label-meta {
+  display: none;
+}
+
+.label-card-xs .label-code {
+  font-size: 10px;
+  margin-top: 0;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+}
+
+.label-card-xs .label-name {
+  font-size: 7px;
+  line-height: 1.1;
+  color: #444;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media print {
   .no-print {
     display: none !important;
@@ -148,8 +186,14 @@
     grid-template-columns: repeat(5, 1fr);
   }
 
+  .labels-sheet-xs {
+    gap: 3px;
+    grid-template-columns: repeat(8, 1fr);
+  }
+
   .label-card,
-  .label-card-sm {
+  .label-card-sm,
+  .label-card-xs {
     border-radius: 0;
   }
 }

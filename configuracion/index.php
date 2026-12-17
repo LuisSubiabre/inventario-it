@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = db()->prepare('UPDATE usuarios SET tema = ? WHERE id = ?');
         $stmt->execute([$tema, current_user()['id']]);
     } catch (PDOException $e) {
-        flash_set('error', 'No se pudo guardar el tema. Falta aplicar la migración db/migrations/010_tema_usuario.sql.');
+        flash_set('error', 'No se pudo guardar el tema. Falta aplicar la migración db/migrations/013_tema_usuario.sql.');
         redirect('/configuracion/');
     }
 

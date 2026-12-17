@@ -4,7 +4,11 @@
 /** @var int $totalAudio */
 /** @var array $totalesAudioEstado */
 /** @var int $totalInsumos */
+/** @var int $gimnasioActivos */
+/** @var int $gimnasioPendientes */
 /** @var array $stockBajo */
+$gimnasioActivos = $gimnasioActivos ?? 0;
+$gimnasioPendientes = $gimnasioPendientes ?? 0;
 /** @var array $ultimosEquipos */
 /** @var array $ultimosInsumos */
 /** @var array $ultimosAudio */
@@ -53,7 +57,7 @@ $actividad = [
                 </ul>
             </div>
         <?php endif; ?>
-        <?php if (can_any(['equipos.crear', 'audio.crear', 'insumos.crear'])): ?>
+        <?php if (can_any(['equipos.crear', 'audio.crear', 'insumos.crear', 'gimnasio.prestar'])): ?>
             <div class="dropdown">
                 <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo
@@ -67,6 +71,9 @@ $actividad = [
                     <?php endif; ?>
                     <?php if (can('insumos.crear')): ?>
                         <li><a class="dropdown-item" href="/insumos/crear"><i class="bi bi-box-seam" aria-hidden="true"></i>Insumo</a></li>
+                    <?php endif; ?>
+                    <?php if (can('gimnasio.prestar')): ?>
+                        <li><a class="dropdown-item" href="/gimnasio/prestar"><i class="bi bi-dribbble" aria-hidden="true"></i>Préstamo gimnasio</a></li>
                     <?php endif; ?>
                 </ul>
             </div>
@@ -137,6 +144,22 @@ $actividad = [
             </div>
         </a>
     </div>
+    <?php if (can_any(['gimnasio.materiales', 'gimnasio.prestar', 'gimnasio.devolver', 'gimnasio.eliminar'])): ?>
+        <div class="col-6 col-xl-3">
+            <a class="stat-link" href="/gimnasio">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <span class="stat-icon is-green"><i class="bi bi-dribbble" aria-hidden="true"></i></span>
+                        <div>
+                            <div class="stat-label">Préstamos gimnasio</div>
+                            <div class="stat-value"><?= (int) $gimnasioActivos ?></div>
+                            <div class="stat-sub"><?= (int) $gimnasioPendientes ?> unidades pendientes</div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    <?php endif; ?>
 </div>
 
 <div class="card card-table mb-4">

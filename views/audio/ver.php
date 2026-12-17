@@ -7,12 +7,28 @@
         <h1 class="h3 mb-1"><?= e($item['codigo']) ?></h1>
         <p class="text-muted mb-0"><?= e(trim(($item['marca'] ?? '') . ' ' . ($item['modelo'] ?? '')) ?: 'Detalle del ítem') ?></p>
     </div>
-    <div class="d-flex gap-2 flex-wrap">
+    <div class="d-flex gap-2 flex-wrap align-items-center">
         <?php if (can('exportar.pdf')): ?>
-            <a class="btn btn-outline-dark" href="/export/audio-item?id=<?= (int) $item['id'] ?>">Exportar PDF</a>
+            <div class="form-check form-check-inline me-1 mb-0">
+                <input class="form-check-input" type="checkbox" id="exportIncluirNotas" value="1">
+                <label class="form-check-label small" for="exportIncluirNotas">Incluir notas en PDF</label>
+            </div>
+            <a class="btn btn-outline-dark export-pdf-link" href="/export/audio-item?id=<?= (int) $item['id'] ?>">Exportar PDF</a>
         <?php endif; ?>
         <?php if (can('etiquetas.imprimir')): ?>
-            <a class="btn btn-outline-dark" href="/etiquetas/imprimir-audio?id=<?= (int) $item['id'] ?>" target="_blank">Imprimir etiqueta</a>
+            <div class="dropdown">
+                <button class="btn btn-outline-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    Imprimir etiqueta
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                    <li>
+                        <a class="dropdown-item" href="/etiquetas/imprimir-audio?id=<?= (int) $item['id'] ?>" target="_blank">Tamaño normal</a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" href="/etiquetas/imprimir-audio?id=<?= (int) $item['id'] ?>&tamano=cable" target="_blank">Mini (cables)</a>
+                    </li>
+                </ul>
+            </div>
         <?php endif; ?>
         <?php if (can('audio.devolver') && $item['estado'] === 'asignado'): ?>
             <a class="btn btn-warning" href="/audio/devolver?id=<?= (int) $item['id'] ?>">Registrar devolución</a>

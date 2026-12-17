@@ -81,6 +81,24 @@ Solo si tienes permiso. Borra el ítem y su historial. Úsalo con cuidado; en mu
 
 ---
 
+## Gimnasio
+
+Control de préstamos de material deportivo (petos, balones, conos, pesas, etc.) a funcionarios.
+
+1. En **Materiales** (si tienes permiso) defines el catálogo y el stock disponible.
+2. **Nuevo préstamo:** indica funcionario, RUT (opcional), fecha y hora (Punta Arenas, Chile) y cantidades de cada material.
+3. Al abrir el préstamo puedes registrar la **devolución** (parcial o total) indicando cuántas unidades vuelven; puedes añadir un **comentario** (estado del material, observaciones). El stock se actualiza automáticamente y el comentario queda en el historial.
+
+Estados: Prestado · Devolución parcial · Devuelto.
+
+**PDF:** con permiso de exportar puedes generar un reporte por rango de fechas (botón Exportar PDF en el listado) o el PDF de un préstamo puntual (desde el listado o el detalle).
+
+**Corregir:** si te equivocaste en cantidades (ej. 5 balones en vez de 4) o en los datos del funcionario, usa **Corregir**. El stock se ajusta solo y la corrección queda en auditoría. No puedes bajar la cantidad por debajo de lo ya devuelto.
+
+**Eliminar:** con permiso puedes quitar un préstamo del listado. No se borra del todo: queda en el historial de auditoría y, si había material pendiente, vuelve al stock.
+
+---
+
 ## Insumos
 
 Son materiales con **stock** (cables, tóner, etc.), no equipos individuales con código de inventario.

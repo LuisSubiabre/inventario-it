@@ -8,6 +8,7 @@ require_once __DIR__ . '/../includes/pdf.php';
 
 $pdo = db();
 $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+$incluirNotas = export_include_notas();
 
 $stmt = $pdo->prepare(
     "SELECT a.*, c.nombre AS categoria, u.nombre AS ubicacion
@@ -60,7 +61,7 @@ $body = '
   <tr><th>Estado</th><td>' . e(estado_label($item['estado'])) . '</td></tr>
   <tr><th>Asignado a</th><td>' . e($item['asignado_a'] ?? '—') . '</td></tr>
   <tr><th>Ubicación</th><td>' . e($item['ubicacion'] ?? '—') . '</td></tr>
-  <tr><th>Notas</th><td>' . nl2br(e($item['notas'] ?? '—')) . '</td></tr>
+  ' . ($incluirNotas ? '<tr><th>Notas</th><td>' . nl2br(e($item['notas'] ?? '—')) . '</td></tr>' : '') . '
 </table>
 <h2>Historial</h2>
 <table>

@@ -20,7 +20,11 @@ $canToggleEtiqueta = can_any(['etiquetas.imprimir', 'audio.editar']);
     </div>
     <div class="d-flex gap-2 flex-wrap">
         <?php if (can('exportar.pdf')): ?>
-            <a class="btn btn-outline-secondary" href="<?= e($exportBase) ?>"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Exportar listado</a>
+            <div class="form-check form-check-inline align-self-center me-1">
+                <input class="form-check-input" type="checkbox" id="exportIncluirNotas" value="1">
+                <label class="form-check-label small" for="exportIncluirNotas">Incluir notas en PDF</label>
+            </div>
+            <a class="btn btn-outline-secondary export-pdf-link" href="<?= e($exportBase) ?>"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Exportar listado</a>
         <?php endif; ?>
         <?php if (can('etiquetas.imprimir')): ?>
             <a class="btn btn-outline-secondary" href="/etiquetas/audio"><i class="bi bi-qr-code" aria-hidden="true"></i> Etiquetas</a>

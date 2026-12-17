@@ -8,6 +8,8 @@ $exportQuery = http_build_query(array_filter([
     'bajo' => !empty($filters['bajo']) ? '1' : '',
 ], static fn ($v) => $v !== null && $v !== ''));
 $exportBase = '/export/insumos' . ($exportQuery !== '' ? '?' . $exportQuery : '');
+$movDesdeDefault = now_app('Y-m-01');
+$movHastaDefault = now_app('Y-m-d');
 ?>
 <div class="page-header">
     <div>
@@ -61,6 +63,39 @@ $exportBase = '/export/insumos' . ($exportQuery !== '' ? '?' . $exportQuery : ''
         </form>
     </div>
 </div>
+
+<?php if (can('exportar.pdf')): ?>
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" action="/export/insumos-movimientos" class="row g-3 align-items-end">
+            <div class="col-12">
+                <h2 class="h6 mb-1">Exportar movimientos de inventario</h2>
+                <p class="text-body-secondary small mb-0">PDF con entradas, salidas y ajustes según el rango de fechas.</p>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="mov_desde">Desde</label>
+                <input class="form-control" type="date" id="mov_desde" name="desde" value="<?= e($movDesdeDefault) ?>" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="mov_hasta">Hasta</label>
+                <input class="form-control" type="date" id="mov_hasta" name="hasta" value="<?= e($movHastaDefault) ?>" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="mov_tipo">Tipo</label>
+                <select class="form-select" id="mov_tipo" name="tipo">
+                    <option value="">Todos</option>
+                    <option value="entrada">Entrada</option>
+                    <option value="salida">Salida</option>
+                    <option value="ajuste">Ajuste</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Exportar PDF</button>
+            </div>
+        </form>
+    </div>
+</div>
+<?php endif; ?>
 
 <div class="card card-table">
     <?php if (can('exportar.pdf') && $insumos): ?>
@@ -118,7 +153,7 @@ $exportBase = '/export/insumos' . ($exportQuery !== '' ? '?' . $exportQuery : ''
                                 </td>
                                 <td><?= (int) $item['stock_minimo'] ?></td>
                                 <td class="text-end">
-                                    <?php if (can_any(['insumos.ajustar', 'insumos.editar'])): ?>
+                                    <?php if (can_any(['insumos.ajustar', 'insumos.editar', 'exportar.pdf'])): ?>
                                         <div class="dropdown">
                                             <button
                                                 class="btn btn-sm btn-light border table-actions-btn"
@@ -138,6 +173,11 @@ $exportBase = '/export/insumos' . ($exportQuery !== '' ? '?' . $exportQuery : ''
                                                 <?php if (can('insumos.editar')): ?>
                                                     <li>
                                                         <a class="dropdown-item" href="/insumos/editar?id=<?= (int) $item['id'] ?>"><i class="bi bi-pencil" aria-hidden="true"></i>Editar</a>
+                                                    </li>
+                                                <?php endif; ?>
+                                                <?php if (can('exportar.pdf')): ?>
+                                                    <li>
+                                                        <a class="dropdown-item" href="/export/insumo?id=<?= (int) $item['id'] ?>"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>Exportar con movimientos</a>
                                                     </li>
                                                 <?php endif; ?>
                                             </ul>

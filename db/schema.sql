@@ -8,6 +8,10 @@ USE inventario;
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS gimnasio_auditoria;
+DROP TABLE IF EXISTS gimnasio_prestamo_items;
+DROP TABLE IF EXISTS gimnasio_prestamos;
+DROP TABLE IF EXISTS gimnasio_materiales;
 DROP TABLE IF EXISTS movimientos_insumo;
 DROP TABLE IF EXISTS movimientos_equipo;
 DROP TABLE IF EXISTS movimientos_audio;
@@ -144,6 +148,58 @@ CREATE TABLE movimientos_insumo (
   CONSTRAINT fk_mov_insumo FOREIGN KEY (insumo_id) REFERENCES insumos(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE gimnasio_materiales (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(120) NOT NULL,
+  stock INT UNSIGNED NOT NULL DEFAULT 0,
+  unidad VARCHAR(40) NOT NULL DEFAULT 'unidad',
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  notas TEXT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_gimnasio_material_nombre (nombre)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE gimnasio_prestamos (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  funcionario_nombre VARCHAR(150) NOT NULL,
+  funcionario_rut VARCHAR(20) NULL,
+  fecha_prestamo DATETIME NOT NULL,
+  estado ENUM('activo', 'parcial', 'devuelto') NOT NULL DEFAULT 'activo',
+  notas TEXT NULL,
+  eliminado_at DATETIME NULL DEFAULT NULL,
+  eliminado_por VARCHAR(150) NULL DEFAULT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_gimnasio_prestamos_estado (estado),
+  KEY idx_gimnasio_prestamos_fecha (fecha_prestamo),
+  KEY idx_gimnasio_prestamos_eliminado (eliminado_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE gimnasio_prestamo_items (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  prestamo_id INT UNSIGNED NOT NULL,
+  material_id INT UNSIGNED NOT NULL,
+  cantidad INT UNSIGNED NOT NULL,
+  cantidad_devuelta INT UNSIGNED NOT NULL DEFAULT 0,
+  KEY idx_gimnasio_items_prestamo (prestamo_id),
+  KEY idx_gimnasio_items_material (material_id),
+  CONSTRAINT fk_gimnasio_items_prestamo FOREIGN KEY (prestamo_id) REFERENCES gimnasio_prestamos(id) ON DELETE CASCADE,
+  CONSTRAINT fk_gimnasio_items_material FOREIGN KEY (material_id) REFERENCES gimnasio_materiales(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE gimnasio_auditoria (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  prestamo_id INT UNSIGNED NULL,
+  accion VARCHAR(40) NOT NULL,
+  detalle TEXT NULL,
+  usuario_id INT UNSIGNED NULL,
+  usuario_nombre VARCHAR(150) NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_gimnasio_auditoria_prestamo (prestamo_id),
+  KEY idx_gimnasio_auditoria_accion (accion),
+  KEY idx_gimnasio_auditoria_fecha (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Datos semilla
 -- usuario: admin / contraseña: admin123
 -- usuario: visor / contraseña: visor123 (solo consulta + exportar PDF)
@@ -216,3 +272,9 @@ INSERT INTO movimientos_audio (audio_id, tipo, detalle) VALUES
   (1, 'alta', 'Ingreso inicial'),
   (2, 'alta', 'Ingreso inicial'),
   (3, 'alta', 'Ingreso inicial');
+
+INSERT INTO gimnasio_materiales (nombre, stock, unidad, notas) VALUES
+  ('Petos', 40, 'unidad', 'Petos / pecheras'),
+  ('Balones', 20, 'unidad', 'Balones de fútbol / básquet / otros'),
+  ('Conos', 30, 'unidad', NULL),
+  ('Pesas', 15, 'unidad', 'Pesas o mancuernas');

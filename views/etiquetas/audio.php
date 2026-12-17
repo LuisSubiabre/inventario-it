@@ -7,7 +7,7 @@ $canToggleEtiqueta = can_any(['etiquetas.imprimir', 'audio.editar']);
 <div class="page-header">
     <div>
         <h1 class="h3 mb-1">Etiquetas de audio</h1>
-        <p class="text-muted mb-0">Etiquetas pequeñas sin QR, ideales para cables y accesorios.</p>
+        <p class="text-muted mb-0">Etiquetas sin QR. Elige tamaño normal o mini para cables.</p>
     </div>
     <a class="btn btn-outline-secondary" href="/audio">Volver a audio</a>
 </div>
@@ -77,7 +77,14 @@ $canToggleEtiqueta = can_any(['etiquetas.imprimir', 'audio.editar']);
                 <input class="form-check-input" type="checkbox" id="selectAll">
                 <label class="form-check-label" for="selectAll">Seleccionar todos</label>
             </div>
-            <div class="d-flex gap-2 align-items-center">
+            <div class="d-flex gap-2 align-items-center flex-wrap">
+                <div class="d-flex align-items-center gap-2">
+                    <label class="form-label mb-0 small text-nowrap" for="labelTamano">Tamaño</label>
+                    <select class="form-select form-select-sm" id="labelTamano" name="tamano" style="width:auto;min-width:10rem">
+                        <option value="normal" selected>Normal (pequeña)</option>
+                        <option value="cable">Mini (cables)</option>
+                    </select>
+                </div>
                 <span class="text-muted small" id="selectedCount">0 seleccionados</span>
                 <button class="btn btn-primary" type="submit" id="btnImprimir" disabled>Generar e imprimir</button>
             </div>

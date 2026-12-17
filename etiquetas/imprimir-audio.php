@@ -38,10 +38,16 @@ if (!$items) {
     redirect('/etiquetas/audio');
 }
 
+$tamano = strtolower(trim((string) ($_GET['tamano'] ?? 'normal')));
+if (!in_array($tamano, ['normal', 'cable'], true)) {
+    $tamano = 'normal';
+}
+
 render('etiquetas/imprimir-audio', [
     'title' => 'Imprimir etiquetas de audio',
     'layout' => 'print',
     'items' => $items,
+    'tamano' => $tamano,
     'appName' => app_config()['app_name'] ?? 'Inventario IT',
     'orgName' => 'Liceo Experimental Umag',
 ]);
