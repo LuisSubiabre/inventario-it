@@ -52,9 +52,18 @@ Ambas secciones funcionan de forma similar.
 
 1. Pulsa **Nuevo equipo** o **Nuevo ítem**.
 2. Elige la **categoría** (el código se genera según el prefijo, por ejemplo `NB-003`).
-3. Completa marca, modelo, serie, estado, ubicación y notas.
+3. Completa marca, modelo, serie, estado, ubicación y notas. No pongas claves ni accesos en las notas: las ve cualquier usuario con acceso a la sección. Usa **Datos sensibles** (ver abajo).
 4. Si el estado es **Asignado**, indica a quién se entrega.
 5. Guarda.
+
+### Datos sensibles (solo administradores)
+
+En el detalle de un equipo o ítem de audio, la tarjeta **Datos sensibles** guarda claves y accesos (AnyDesk, admin local, BIOS, Wi-Fi…). Solo la ven los administradores, se guarda cifrada y no aparece en el código QR, en los listados ni en los PDF.
+
+- **Agregar dato sensible:** indica qué es, el usuario o ID (opcional), la clave y una nota.
+- **Mostrar** revela los valores por 1 minuto; **Copiar clave** la copia al portapapeles.
+- Cada vez que alguien ve, crea, edita o elimina un dato queda registrado en **Últimos accesos**.
+- Si las notas de un ítem parecen contener claves, el administrador ve un aviso para moverlas.
 
 ### Editar
 

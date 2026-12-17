@@ -22,6 +22,8 @@ if (!$item) {
     redirect('/audio');
 }
 
+sensibles_borrar_item($pdo, 'audio', $id);
+
 $del = $pdo->prepare('DELETE FROM audio WHERE id = ?');
 $del->execute([$id]);
 

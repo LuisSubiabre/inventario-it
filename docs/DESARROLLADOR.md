@@ -234,6 +234,8 @@ Para bases ya existentes, aplicar en orden los archivos de `db/migrations/`:
 | `014_login_intentos.sql` | Intentos de login fallidos (bloqueo por fuerza bruta) |
 | `015_email_usuario.sql` | Correo electrónico de cada usuario (opcional, único) |
 | `016_permisos_ver_seccion.sql` | Permisos para ver Equipos, Audio e Insumos a los usuarios existentes |
+| `017_datos_sensibles.sql` | Datos sensibles cifrados por equipo / ítem de audio y su registro de accesos |
+| `018_api_tokens.sql` | Tokens de la API de solo lectura de audio |
 
 Instalación nueva: usar solo `db/schema.sql` (estado final consolidado).
 
@@ -244,6 +246,13 @@ Instalación nueva: usar solo `db/schema.sql` (estado final consolidado).
 - **Secciones visibles:** cada usuario ve Equipos, Audio, Insumos o Gimnasio solo con `<seccion>.ver` o alguna acción de esa sección (`can_view()` / `require_view()` en `includes/auth.php`). El menú, el panel, las exportaciones y las etiquetas siguen esa regla.
 - **Permisos:** rol y permisos se releen de la base en cada petición, así que un cambio rige de inmediato y una cuenta eliminada pierde la sesión.
 - **Cookie de sesión:** `HttpOnly`, `SameSite=Lax` y `Secure` cuando se sirve por HTTPS.
+- **Consulta pública por QR (`/i/CODIGO`):** no muestra las notas; solo categoría, estado, asignado, serie y ubicación.
+- **Datos sensibles:** claves y accesos (AnyDesk, admin local, BIOS…) van en `datos_sensibles`, no en las notas. Solo los administradores los ven, en el detalle de equipo y de audio. Usuario, clave y nota se cifran con libsodium (`includes/sensibles.php`); los valores no se imprimen en el HTML, se piden a `/sensibles/revelar` al pulsar «Mostrar» y cada consulta, alta, edición o borrado queda en `datos_sensibles_log`. No salen en listados ni PDF.
+  - **Llave:** `crypto_key` en `includes/config.php` o la variable de entorno `APP_CRYPTO_KEY` (32 bytes en base64). Genérala con `php -r 'echo base64_encode(random_bytes(32)), PHP_EOL;'`. Guarda una copia aparte: el respaldo SQL contiene los datos cifrados, pero sin la llave no se pueden recuperar. Si cambias la llave, los datos guardados con la anterior dejan de poder leerse.
+
+### API
+
+API JSON de solo lectura para audio en `/api/v1/...` (`api/index.php`, `includes/api.php`). No usa sesión ni CSRF: cada petición se autentica con un token creado por un administrador en **Administración → API** (`/tokens-api`). Solo se guarda el hash SHA-256 del token. No expone notas ni datos sensibles. Detalle de rutas y ejemplos en [API.md](API.md).
 
 ### Gimnasio
 

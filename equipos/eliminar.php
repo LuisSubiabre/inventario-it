@@ -22,6 +22,8 @@ if (!$equipo) {
     redirect('/equipos');
 }
 
+sensibles_borrar_item($pdo, 'equipo', $id);
+
 $del = $pdo->prepare('DELETE FROM equipos WHERE id = ?');
 $del->execute([$id]);
 

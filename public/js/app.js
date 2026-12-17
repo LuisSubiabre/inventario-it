@@ -287,11 +287,162 @@
     });
   }
 
+  function initSensibles() {
+    const card = document.querySelector('[data-sensibles]');
+    if (!card) {
+      return;
+    }
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    const form = card.querySelector('[data-sensible-form]');
+    const cache = new Map();
+    const OCULTAR_MS = 60000;
+
+    async function revelar(row) {
+      const id = row.getAttribute('data-sensible-id');
+      if (cache.has(id)) {
+        return cache.get(id);
+      }
+      const body = new FormData();
+      body.append('id', id || '');
+      const response = await fetch('/sensibles/revelar', {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'X-CSRF-Token': csrf },
+        body,
+        credentials: 'same-origin',
+      });
+      let data = null;
+      try {
+        data = await response.json();
+      } catch (e) {
+        data = null;
+      }
+      if (!response.ok || !data || !data.ok) {
+        throw new Error((data && data.error) || 'No se pudo obtener el dato.');
+      }
+      cache.set(id, data);
+      return data;
+    }
+
+    function setCampo(row, campo, texto) {
+      const el = row.querySelector('[data-campo="' + campo + '"]');
+      if (el) {
+        el.textContent = texto;
+      }
+    }
+
+    function ocultar(row) {
+      const original = row.dataset.sensibleOriginal ? JSON.parse(row.dataset.sensibleOriginal) : null;
+      if (original) {
+        ['usuario', 'valor', 'nota'].forEach((campo) => setCampo(row, campo, original[campo]));
+      }
+      const btn = row.querySelector('[data-sensible-accion="mostrar"]');
+      if (btn) {
+        btn.textContent = 'Mostrar';
+      }
+      if (row.dataset.sensibleTimer) {
+        window.clearTimeout(Number(row.dataset.sensibleTimer));
+        delete row.dataset.sensibleTimer;
+      }
+      delete row.dataset.sensibleVisible;
+    }
+
+    function mostrar(row, data) {
+      if (!row.dataset.sensibleOriginal) {
+        const original = {};
+        ['usuario', 'valor', 'nota'].forEach((campo) => {
+          original[campo] = row.querySelector('[data-campo="' + campo + '"]')?.textContent || '';
+        });
+        row.dataset.sensibleOriginal = JSON.stringify(original);
+      }
+      setCampo(row, 'usuario', data.usuario || '—');
+      setCampo(row, 'valor', data.valor || '—');
+      setCampo(row, 'nota', data.nota || '—');
+      const btn = row.querySelector('[data-sensible-accion="mostrar"]');
+      if (btn) {
+        btn.textContent = 'Ocultar';
+      }
+      row.dataset.sensibleVisible = '1';
+      row.dataset.sensibleTimer = String(window.setTimeout(() => ocultar(row), OCULTAR_MS));
+    }
+
+    function abrirForm(datos) {
+      if (!form) {
+        return;
+      }
+      form.reset();
+      form.elements.namedItem('id').value = datos ? datos.id : '';
+      form.elements.namedItem('etiqueta').value = datos ? datos.etiqueta : '';
+      form.elements.namedItem('usuario').value = datos ? datos.usuario : '';
+      form.elements.namedItem('valor').value = datos ? datos.valor : '';
+      form.elements.namedItem('nota').value = datos ? datos.nota : '';
+      const titulo = form.querySelector('[data-sensible-form-titulo]');
+      if (titulo) {
+        titulo.textContent = datos ? 'Editar «' + datos.etiqueta + '»' : 'Nuevo dato sensible';
+      }
+      form.classList.remove('d-none');
+      form.elements.namedItem('etiqueta').focus();
+    }
+
+    function cerrarForm() {
+      if (form) {
+        form.reset();
+        form.elements.namedItem('id').value = '';
+        form.classList.add('d-none');
+      }
+    }
+
+    card.querySelector('[data-sensible-nuevo]')?.addEventListener('click', () => abrirForm(null));
+    card.querySelector('[data-sensible-cancelar]')?.addEventListener('click', cerrarForm);
+
+    card.addEventListener('click', async (event) => {
+      const btn = event.target instanceof Element ? event.target.closest('[data-sensible-accion]') : null;
+      if (!btn) {
+        return;
+      }
+      const row = btn.closest('[data-sensible-id]');
+      if (!row) {
+        return;
+      }
+      const accion = btn.getAttribute('data-sensible-accion');
+      if (accion === 'mostrar' && row.dataset.sensibleVisible) {
+        ocultar(row);
+        return;
+      }
+      btn.disabled = true;
+      try {
+        const data = await revelar(row);
+        if (accion === 'mostrar') {
+          mostrar(row, data);
+        } else if (accion === 'copiar') {
+          await navigator.clipboard.writeText(data.valor || '');
+          const texto = btn.textContent;
+          btn.textContent = 'Copiada';
+          window.setTimeout(() => {
+            btn.textContent = texto;
+          }, 1500);
+        } else if (accion === 'editar') {
+          abrirForm({
+            id: row.getAttribute('data-sensible-id'),
+            etiqueta: data.etiqueta || row.getAttribute('data-sensible-etiqueta') || '',
+            usuario: data.usuario || '',
+            valor: data.valor || '',
+            nota: data.nota || '',
+          });
+        }
+      } catch (error) {
+        window.alert(error instanceof Error ? error.message : 'No se pudo obtener el dato.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
   onReady(() => {
     initTableActionDropdowns();
     initExportSelection();
     initActaEntrega();
     initConfirmDelete();
     initEtiquetaSwitches();
+    initSensibles();
   });
 })();

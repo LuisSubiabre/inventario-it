@@ -23,6 +23,7 @@ require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/flash.php';
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/csrf.php';
+require_once __DIR__ . '/sensibles.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/temas.php';
 

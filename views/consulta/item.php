@@ -50,12 +50,6 @@
                 <dt>Número de serie</dt>
                 <dd><?= e($item['numero_serie'] ?? '—') ?></dd>
             </div>
-            <?php if (!empty($item['notas'])): ?>
-                <div class="consulta-notas">
-                    <dt>Notas</dt>
-                    <dd><?= nl2br(e((string) $item['notas'])) ?></dd>
-                </div>
-            <?php endif; ?>
         </dl>
 
         <?php if (is_logged_in()): ?>

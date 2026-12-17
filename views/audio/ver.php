@@ -1,6 +1,7 @@
 <?php
 /** @var array $item */
 /** @var array $movimientos */
+/** @var array|null $sensibles */
 ?>
 <div class="page-header">
     <div>
@@ -49,7 +50,11 @@
                 <tr><th>Estado</th><td><span class="badge <?= estado_badge_class($item['estado']) ?>"><?= e(estado_label($item['estado'])) ?></span></td></tr>
                 <tr><th>Asignado a</th><td><?= e($item['asignado_a'] ?? '—') ?></td></tr>
                 <tr><th>Ubicación</th><td><?= e($item['ubicacion'] ?? '—') ?></td></tr>
-                <tr><th>Notas</th><td><?= nl2br(e($item['notas'] ?? '—')) ?></td></tr>
+                <tr><th>Notas</th><td><?= nl2br(e($item['notas'] ?? '—')) ?>
+                    <?php if (is_admin() && notas_parecen_sensibles($item['notas'] ?? null)): ?>
+                        <div class="alert alert-warning small py-1 px-2 mt-2 mb-0">Estas notas parecen contener claves o accesos. Los usuarios que ven esta sección pueden leerlas: muévelas a <a href="#datos-sensibles">Datos sensibles</a> y bórralas de las notas.</div>
+                    <?php endif; ?>
+                </td></tr>
             </tbody>
         </table>
 
@@ -72,6 +77,8 @@
         <?php endif; ?>
     </div>
 </div>
+
+<?php require __DIR__ . '/../sensibles/seccion.php'; ?>
 
 <div class="card">
     <div class="card-body">

@@ -35,4 +35,5 @@ render('audio/ver', [
     'title' => 'Ítem ' . $item['codigo'],
     'item' => $item,
     'movimientos' => $movimientos,
+    'sensibles' => sensibles_vista($pdo, 'audio', (int) $item['id']),
 ]);

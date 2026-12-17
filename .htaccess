@@ -4,6 +4,10 @@ RewriteBase /
 # Rutas inexistentes: página 404 propia (con el estilo y tema de la app)
 ErrorDocument 404 /404.php
 
+# API JSON de solo lectura: /api/v1/... (autenticación por token, sin sesión)
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteRule ^api(?:/(.*))?$ api/index.php?ruta=$1 [B,END,QSA]
+
 # Bloquear acceso directo a includes, views, db y vendor
 RewriteRule ^includes/ - [F,L]
 RewriteRule ^views/ - [F,L]

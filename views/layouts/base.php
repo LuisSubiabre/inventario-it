@@ -36,6 +36,7 @@ $canEtiquetas = can('etiquetas.imprimir') && (can_view('equipos') || can_view('a
         ],
         'Administración' => [
             ['/usuarios', 'Usuarios', 'bi-people', is_admin()],
+            ['/tokens-api', 'API', 'bi-plug', is_admin()],
             ['/backup/descargar', 'Respaldo SQL', 'bi-database-down', is_admin()],
         ],
     ];
@@ -186,7 +187,7 @@ $canEtiquetas = can('etiquetas.imprimir') && (can_view('equipos') || can_view('a
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="/public/js/app.js?v=8"></script>
+    <script src="/public/js/app.js?v=9"></script>
     <script src="/public/js/labels.js?v=3"></script>
 </body>
 </html>

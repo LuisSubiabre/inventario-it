@@ -35,4 +35,5 @@ render('equipos/ver', [
     'title' => 'Equipo ' . $equipo['codigo'],
     'equipo' => $equipo,
     'movimientos' => $movimientos,
+    'sensibles' => sensibles_vista($pdo, 'equipo', (int) $equipo['id']),
 ]);
